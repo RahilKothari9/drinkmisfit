@@ -1,7 +1,6 @@
 import './style.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { FLAVOURS, ABOUT, CONTACT, BRAND, formatPrice, flavourById } from '../shared/content.js';
 import { logoSVG } from '../shared/logo.js';
@@ -9,7 +8,7 @@ import { cart } from '../shared/cart.js';
 import { mountCartUI, mountVariantSwitcher } from '../shared/ui.js';
 import { Stage, prefersReducedMotion } from '../shared/stage.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 const BASE = '../';
 const $ = (s, el = document) => el.querySelector(s);
@@ -341,7 +340,13 @@ hero.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') go(index + 1, { dir: 1, user: true });
   if (e.key === 'ArrowLeft') go(index - 1, { dir: -1, user: true });
 });
-new IntersectionObserver(([e]) => (heroInView = e.isIntersecting), { threshold: 0.4 }).observe(hero);
+new IntersectionObserver(
+  ([e]) => {
+    heroInView = e.isIntersecting;
+    hero.classList.toggle('is-paused', !heroInView);
+  },
+  { threshold: 0.1 }
+).observe(hero);
 
 // swipe anywhere except the can (which drag-spins) and controls
 {
@@ -410,13 +415,20 @@ if (!reduced) {
     );
   });
   if (!reduced) {
-    // scroll velocity revs the tickers
+    let tickerInView = true;
     let boost = 1;
+    new IntersectionObserver(([e]) => {
+      tickerInView = e.isIntersecting;
+      tweens.forEach((t) => (tickerInView ? t.resume() : t.pause()));
+    }).observe($('.tickers'));
     ScrollTrigger.create({
-      onUpdate: (self) => (boost = Math.max(boost, 1 + Math.min(Math.abs(self.getVelocity()) / 250, 6))),
+      onUpdate: (self) => {
+        if (tickerInView) boost = Math.max(boost, 1 + Math.min(Math.abs(self.getVelocity()) / 280, 5));
+      },
     });
     gsap.ticker.add(() => {
-      boost += (1 - boost) * 0.06;
+      if (!tickerInView || boost <= 1.005) return;
+      boost = Math.max(1, boost + (1 - boost) * 0.08);
       tweens.forEach((t) => t.timeScale(boost));
     });
   }
@@ -429,30 +441,32 @@ if (!reduced) {
   if (reduced) {
     $('.manifesto').classList.add('mf-static');
   } else {
-    document.fonts.ready.then(() => {
-      lines.forEach((line, i) => {
-        const split = SplitText.create(line, { type: 'chars', charsClass: 'ch' });
-        gsap.fromTo(
-          split.chars,
-          { color: 'rgba(255,244,214,0)', webkitTextStrokeColor: 'rgba(255,244,214,0.55)' },
-          {
-            color: colours[i],
-            webkitTextStrokeColor: colours[i],
-            stagger: 0.08,
-            ease: 'none',
-            scrollTrigger: { trigger: line, start: 'top 88%', end: 'top 38%', scrub: true },
-          }
-        );
-        const dir = i % 2 ? -1 : 1;
-        gsap.fromTo(
-          line,
-          { xPercent: 10 * dir },
-          { xPercent: -6 * dir, ease: 'none', scrollTrigger: { trigger: '.manifesto', start: 'top bottom', end: 'bottom top', scrub: true } }
-        );
-      });
-      gsap.fromTo('.mf-sticker', { rotate: -30 }, { rotate: 40, ease: 'none', scrollTrigger: { trigger: '.mf-foot', start: 'top bottom', end: 'bottom top', scrub: true } });
-      ScrollTrigger.refresh();
+    // GPU-composited clip-path colour sweep (zero per-character text repaint on scroll)
+    lines.forEach((line, i) => {
+      const fill = document.createElement('span');
+      fill.className = 'mf-fill';
+      fill.setAttribute('aria-hidden', 'true');
+      fill.style.setProperty('--c', colours[i]);
+      fill.textContent = line.textContent;
+      line.appendChild(fill);
+      gsap.fromTo(
+        fill,
+        { clipPath: 'inset(0 100% 0 0)' },
+        {
+          clipPath: 'inset(0 0% 0 0)',
+          ease: 'none',
+          scrollTrigger: { trigger: line, start: 'top 86%', end: 'top 38%', scrub: true },
+        }
+      );
+      const dir = i % 2 ? -1 : 1;
+      gsap.fromTo(
+        line,
+        { xPercent: 8 * dir },
+        { xPercent: -5 * dir, ease: 'none', scrollTrigger: { trigger: '.manifesto', start: 'top bottom', end: 'bottom top', scrub: true } }
+      );
     });
+    gsap.fromTo('.mf-sticker', { rotate: -30 }, { rotate: 40, ease: 'none', scrollTrigger: { trigger: '.mf-foot', start: 'top bottom', end: 'bottom top', scrub: true } });
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 }
 

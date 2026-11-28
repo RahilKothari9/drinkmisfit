@@ -11,8 +11,10 @@ const up = (pts) => pts.map((p) => v2(p.x, p.y + LIFT));
 const BODY = [
   v2(2.6, 0.32), v2(2.78, 0.46), v2(2.98, 0.62), v2(3.15, 0.8), v2(3.25, 0.93), v2(R, 1.08),
   v2(R, 6),
-  ...up([v2(R, 11.55),
-  v2(3.29, 11.78), v2(3.24, 12.0), v2(3.14, 12.24), v2(3.0, 12.48), v2(2.88, 12.68), v2(2.8, 12.84)]),
+  ...up([
+    v2(R, 11.55),
+    v2(3.29, 11.78), v2(3.24, 12.0), v2(3.14, 12.24), v2(3.0, 12.48), v2(2.88, 12.68), v2(2.8, 12.84),
+  ]),
 ];
 // bare metal: bottom dome + standing ring
 const BOTTOM = [
@@ -39,10 +41,8 @@ function arcLengthUV(geo, pts, segments) {
   return total;
 }
 
-function makeTab(mat) {
-  const g = new THREE.Group();
+function makeTabGeos() {
   const s = new THREE.Shape();
-  // keyhole-ish tab outline (local units, long axis = y)
   s.moveTo(-0.55, -0.55);
   s.quadraticCurveTo(-0.7, 0.4, -0.45, 1.05);
   s.quadraticCurveTo(0, 1.35, 0.45, 1.05);
@@ -53,25 +53,33 @@ function makeTab(mat) {
   const rivetHole = new THREE.Path();
   rivetHole.absellipse(0, -0.28, 0.16, 0.13, 0, Math.PI * 2, true);
   s.holes.push(finger, rivetHole);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 2, curveSegments: 24 });
-  geo.rotateX(-Math.PI / 2);
-  const tab = new THREE.Mesh(geo, mat);
-  tab.position.set(0, 13.05 + LIFT, 0.28);
-  tab.rotation.y = Math.PI; // finger hole toward the rim
+  const tabGeo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.07,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.03,
+    bevelSegments: 1,
+    curveSegments: 12,
+  });
+  tabGeo.rotateX(-Math.PI / 2);
+  const scoreGeo = new THREE.RingGeometry(0.68, 0.74, 28);
+  scoreGeo.rotateX(-Math.PI / 2);
+  const rivetGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.12, 16);
+  const shadowGeo = new THREE.ShapeGeometry(s, 10).rotateX(-Math.PI / 2);
+  return { tabGeo, scoreGeo, rivetGeo, shadowGeo };
+}
 
-  // scored drink opening + central rivet so lid close-ups read like a real can
-  const dark = new THREE.MeshPhysicalMaterial({ color: 0x62666d, metalness: 0.9, roughness: 0.45 });
-  const score = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.74, 40), dark);
-  score.rotation.x = -Math.PI / 2;
-  score.scale.set(0.88, 1.12, 1);
+function makeTab(res) {
+  const g = new THREE.Group();
+  const tab = new THREE.Mesh(res.tabGeo, res.tabMetal);
+  tab.position.set(0, 13.05 + LIFT, 0.28);
+  tab.rotation.y = Math.PI;
+  const score = new THREE.Mesh(res.scoreGeo, res.scoreMetal);
+  score.scale.set(0.88, 1, 1.12);
   score.position.set(0, 13.012 + LIFT, 1.12);
-  const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.12, 24), mat);
+  const rivet = new THREE.Mesh(res.rivetGeo, res.tabMetal);
   rivet.position.set(0, 13.08 + LIFT, 0.56);
-  // subtle drop shadow under the tab so the finger-hole cutout has depth
-  const shadow = new THREE.Mesh(
-    new THREE.ShapeGeometry(s, 20).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })
-  );
+  const shadow = new THREE.Mesh(res.shadowGeo, res.tabShadow);
   shadow.position.set(0.03, 13.015 + LIFT, 0.31);
   shadow.rotation.y = Math.PI;
   g.add(score, shadow, tab, rivet);
@@ -81,26 +89,34 @@ function makeTab(mat) {
 let shared;
 function sharedResources(renderer) {
   if (shared) return shared;
+  const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const drops = makeDroplets();
   const dn = new THREE.CanvasTexture(drops.normal);
   dn.wrapS = THREE.RepeatWrapping;
   dn.colorSpace = THREE.NoColorSpace;
-  const dm = new THREE.CanvasTexture(drops.mask);
-  dm.wrapS = THREE.RepeatWrapping;
-  dm.colorSpace = THREE.NoColorSpace;
-  [dn, dm].forEach((t) => (t.anisotropy = renderer.capabilities.getMaxAnisotropy()));
+  dn.anisotropy = maxAniso;
+  const dr = new THREE.CanvasTexture(drops.roughness);
+  dr.wrapS = THREE.RepeatWrapping;
+  dr.colorSpace = THREE.NoColorSpace;
+  dr.anisotropy = maxAniso;
 
   const pts = [...BODY];
-  const bodyGeo = new THREE.LatheGeometry(pts, 160, -Math.PI, Math.PI * 2);
-  arcLengthUV(bodyGeo, pts, 160);
+  const bodyGeo = new THREE.LatheGeometry(pts, 72, -Math.PI, Math.PI * 2);
+  arcLengthUV(bodyGeo, pts, 72);
+  const tabGeos = makeTabGeos();
+
+  // MeshStandardMaterial is ~3x cheaper per pixel than MeshPhysicalMaterial clearcoat
   shared = {
     bodyGeo,
-    bottomGeo: new THREE.LatheGeometry(BOTTOM, 96),
-    topGeo: new THREE.LatheGeometry(TOP, 96),
+    bottomGeo: new THREE.LatheGeometry(BOTTOM, 48),
+    topGeo: new THREE.LatheGeometry(TOP, 64),
+    ...tabGeos,
     dropNormal: dn,
-    dropMask: dm,
-    metal: new THREE.MeshPhysicalMaterial({ color: 0xd4d7dc, metalness: 1, roughness: 0.26, envMapIntensity: 1.1 }),
-    tabMetal: new THREE.MeshPhysicalMaterial({ color: 0xc9ccd1, metalness: 1, roughness: 0.3 }),
+    dropRoughness: dr,
+    metal: new THREE.MeshStandardMaterial({ color: 0xd4d7dc, metalness: 0.96, roughness: 0.24, envMapIntensity: 1.05 }),
+    tabMetal: new THREE.MeshStandardMaterial({ color: 0xc9ccd1, metalness: 0.96, roughness: 0.28 }),
+    scoreMetal: new THREE.MeshStandardMaterial({ color: 0x62666d, metalness: 0.85, roughness: 0.45 }),
+    tabShadow: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 }),
   };
   return shared;
 }
@@ -112,23 +128,19 @@ export class Can extends THREE.Group {
     const res = sharedResources(renderer);
     this.renderer = renderer;
     this.labelSize = labelSize;
-    this.bodyMat = new THREE.MeshPhysicalMaterial({
+    this.bodyMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      metalness: 0.45,
-      roughness: 0.5,
-      clearcoat: droplets ? 1 : 0.25,
-      clearcoatRoughness: 0.08,
-      clearcoatMap: droplets ? res.dropMask : null,
-      clearcoatNormalMap: droplets ? res.dropNormal : null,
-      clearcoatNormalScale: new THREE.Vector2(1.6, 1.6),
+      metalness: 0.42,
+      roughness: droplets ? 1.0 : 0.52,
+      roughnessMap: droplets ? res.dropRoughness : null,
       normalMap: droplets ? res.dropNormal : null,
-      normalScale: new THREE.Vector2(0.55, 0.55),
-      envMapIntensity: 0.9,
+      normalScale: new THREE.Vector2(1.15, 1.15),
+      envMapIntensity: 1.0,
     });
     const body = new THREE.Mesh(res.bodyGeo, this.bodyMat);
     const bottom = new THREE.Mesh(res.bottomGeo, res.metal);
     const top = new THREE.Mesh(res.topGeo, res.metal);
-    const tab = makeTab(res.tabMetal);
+    const tab = makeTab(res);
     const inner = new THREE.Group();
     inner.add(body, bottom, top, tab);
     inner.position.y = -CAN_HEIGHT / 2; // pivot at the centre
@@ -148,20 +160,16 @@ export class Can extends THREE.Group {
   }
 }
 
-/** Studio lighting for a black can on a black page: soft env + coloured rim lights. */
+/** Studio lighting for a black can: env map handles fill/top, 3 directional lights handle key + flavour rims. */
 export function addStudioLights(scene, accent = '#f5d90a') {
   const g = new THREE.Group();
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
-  key.position.set(-6, 8, 10);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.35);
-  fill.position.set(8, 2, 6);
-  const rimL = new THREE.DirectionalLight(accent, 2.2);
+  const key = new THREE.DirectionalLight(0xffffff, 1.75);
+  key.position.set(-5, 9, 10);
+  const rimL = new THREE.DirectionalLight(accent, 2.3);
   rimL.position.set(-7, 4, -11);
-  const rimR = new THREE.DirectionalLight(accent, 1.6);
+  const rimR = new THREE.DirectionalLight(accent, 1.7);
   rimR.position.set(8, -2, -10);
-  const top = new THREE.DirectionalLight(0xffffff, 0.8);
-  top.position.set(0, 12, 2);
-  g.add(key, fill, rimL, rimR, top);
+  g.add(key, rimL, rimR);
   g.userData = { rimL, rimR, key };
   g.setAccent = (c) => {
     rimL.color.set(c);
@@ -248,7 +256,7 @@ export class CanRig extends THREE.Group {
     this.t += dt;
     this.hover += (this.hoverTarget - this.hover) * Math.min(1, dt * 6);
     if (!this.dragging) {
-      this.vel *= Math.pow(0.04, dt); // inertia decay
+      this.vel *= Math.pow(0.04, dt);
       const idle = reduced ? 0 : this.idleSpeed * (1 + this.hover * 0.6);
       this.spin.rotation.y += (idle + this.vel) * dt;
     }

@@ -204,21 +204,34 @@ $$('.hero [data-goto]').forEach((el) => {
   el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), goFlavour()));
 });
 
-// autoplay progress
-let last = performance.now();
-function tick(now) {
-  // clamp: shader compilation / tab switches can stall a frame for seconds
-  const dt = Math.min((now - last) / 1000, 0.1);
-  last = now;
-  if (!paused && inView && !reduced && !document.hidden) {
-    progress += dt / AUTOPLAY;
+// autoplay progress (only touches DOM while carousel is in view)
+const dotEls = $$('.dot', dots);
+let lastDotP = -1;
+const updateAutoplay = (dt) => {
+  if (!inView || reduced || document.hidden) return;
+  if (!paused) {
+    progress += Math.min(dt, 0.1) / AUTOPLAY;
     if (progress >= 1) go(index + 1);
   }
-  const d = $$('.dot', dots);
-  d.forEach((el, k) => el.style.setProperty('--p', k === index ? (reduced ? 1 : progress) : 0));
+  const p = Math.round(progress * 200) / 200;
+  if (p !== lastDotP) {
+    lastDotP = p;
+    dotEls.forEach((el, k) => el.style.setProperty('--p', k === index ? p : 0));
+  }
+};
+if (stage.ok) {
+  stage.onFrame(updateAutoplay);
+} else {
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    updateAutoplay(dt);
+    requestAnimationFrame(tick);
+  };
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+if (reduced) dotEls.forEach((el, k) => el.style.setProperty('--p', k === index ? 1 : 0));
 
 // deep links (#lemon / #guava) select the right slide
 function handleHash() {
@@ -256,6 +269,7 @@ const io = new IntersectionObserver(
   { threshold: 0.2 }
 );
 $$('.reveal').forEach((el) => io.observe(el));
+new IntersectionObserver(([e]) => e.target.classList.toggle('in-view', e.isIntersecting)).observe($('.about'));
 
 // contact form (demo: opens the mail client with the message)
 $('[data-contact-form]').addEventListener('submit', (e) => {

@@ -113,7 +113,7 @@ const stage = new Stage({ zIndex: 1 });
 let view = null;
 if (stage.ok) {
   root.classList.add('webgl');
-  view = stage.addView($('.can-stage'), { flavour: 'lemon', autoCamera: false, drag: false, droplets: true, rig: { idleSpeed: 0 } });
+  view = stage.addView($('.can-stage'), { flavour: 'lemon', fixed: true, autoCamera: false, drag: false, droplets: true, rig: { idleSpeed: 0 } });
   view.rig.rotation.order = 'ZXY'; // spin around the can's own axis, then lean
   view.rig.tiltAmt = 0.7;
   window.addEventListener(
@@ -134,36 +134,38 @@ let FIT = 0.78;
 let frames = [];
 const R = {};
 
-function anchorState(el, fill = 0.9) {
+function snapshotAnchor(el, fill = 0.9) {
   const r = el.getBoundingClientRect();
   const W = innerWidth;
   const H = innerHeight;
-  const canPx = 0.8706 * FIT * H; // can height in px at s = 1
+  const canPx = 0.8706 * FIT * H;
   return {
     x: ((r.left + r.width / 2) / W) * 2 - 1,
-    y: -(((r.top + r.height / 2) / H) * 2 - 1),
+    docCy: r.top + window.scrollY + r.height / 2,
     s: (r.height * fill) / canPx,
   };
 }
-function resolve(f) {
-  return f.anchor ? { ...f.v, ...anchorState(f.anchor, f.fill) } : f.v;
+function resolve(f, sy, H) {
+  if (!f.anchorBox) return f.v;
+  const vpCy = f.anchorBox.docCy - sy;
+  return { ...f.v, x: f.anchorBox.x, y: -((vpCy / H) * 2 - 1), s: f.anchorBox.s };
 }
-function evaluate(sy) {
+function evaluate(sy, H) {
   if (!frames.length) return DEF;
-  if (sy <= frames[0].at) return resolve(frames[0]);
+  if (sy <= frames[0].at) return resolve(frames[0], sy, H);
   for (let i = 0; i < frames.length - 1; i++) {
     const a = frames[i];
     const b = frames[i + 1];
     if (sy < b.at) {
       const t = b.ease(clamp((sy - a.at) / Math.max(1, b.at - a.at)));
-      const A = resolve(a);
-      const B = resolve(b);
+      const A = resolve(a, sy, H);
+      const B = resolve(b, sy, H);
       const o = {};
       for (const k of KEYS) o[k] = lerp(A[k], B[k], t);
       return o;
     }
   }
-  return resolve(frames[frames.length - 1]);
+  return resolve(frames[frames.length - 1], sy, H);
 }
 
 function measure() {
@@ -189,7 +191,8 @@ function measure() {
   const key = (at, v = {}, { ease = E.io, anchor = null, fill } = {}) => {
     cur = { ...cur, ...v };
     const prev = K[K.length - 1];
-    K.push({ at: Math.max(at, prev ? prev.at : 0), v: { ...cur }, ease, anchor, fill });
+    const anchorBox = anchor ? snapshotAnchor(anchor, fill) : null;
+    K.push({ at: Math.max(at, prev ? prev.at : 0), v: { ...cur }, ease, anchorBox });
   };
   const zk = narrow ? 1.35 : 1; // close-up zoom is gentler on portrait screens
 
@@ -232,13 +235,17 @@ function measure() {
 const LEMON = [245, 217, 10];
 const GUAVA = [255, 61, 127];
 const accentColor = new THREE.Color();
-const varCache = new Map();
-const setVar = (k, v) => {
-  if (varCache.get(k) !== v) {
-    varCache.set(k, v);
-    root.style.setProperty(k, v);
-  }
-};
+const bdGlow = $('.bd-glow');
+const bdHero = $('.bd-hero');
+const progressEl = $('.progress');
+const flDotsEl = $('[data-fl-dots]');
+let lastAcc = '';
+let lastHero = -1;
+let lastNames = -1;
+let lastProg = -1;
+let lastGlow = '';
+let maxScrollCached = 1;
+const refreshMaxScroll = () => (maxScrollCached = Math.max(1, document.documentElement.scrollHeight - innerHeight));
 const enter = { y: 0, s: 1, spin: 0 };
 const kick = { a: 0 };
 let idleA = 0;
@@ -259,7 +266,7 @@ function update(dt = 0.016) {
   const sy = window.scrollY;
   const W = innerWidth;
   const H = innerHeight;
-  const st = evaluate(sy);
+  const st = evaluate(sy, H);
   const bump = Math.sin(Math.PI * clamp(st.mix)); // physical wobble mid-swap
 
   // --- horizontal track (desktop)
@@ -276,28 +283,48 @@ function update(dt = 0.016) {
       });
       if (!stripW) stripW = namesStrip.scrollWidth;
       namesStrip.style.transform = `translate3d(${lerp(W * 0.28, W * 0.96 - stripW, u).toFixed(1)}px,-50%,0)`;
-      setVar('--u', u.toFixed(4));
+      flDotsEl.style.setProperty('--u', u.toFixed(4));
     }
   }
 
-  // --- accent colour
+  // --- accent colour (only write :root when RGB actually changes)
   const m = clamp(st.mix);
   const rgb = LEMON.map((c, i) => Math.round(lerp(c, GUAVA[i], m)));
-  setVar('--acc', rgb.join(' '));
+  const accStr = `${rgb[0]} ${rgb[1]} ${rgb[2]}`;
+  if (accStr !== lastAcc) {
+    lastAcc = accStr;
+    root.style.setProperty('--acc', accStr);
+  }
 
-  // --- backdrop + chrome vars
-  setVar('--hero', st.hero.toFixed(3));
-  setVar('--names', st.names.toFixed(3));
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - H);
-  setVar('--prog', clamp(sy / maxScroll).toFixed(4));
+  // --- GPU-composited backdrop & progress updates (zero layout, zero :root churn)
+  const heroV = Math.round(st.hero * 1000) / 1000;
+  if (heroV !== lastHero) {
+    lastHero = heroV;
+    bdHero.style.opacity = heroV;
+    bdHero.style.transform = `translate3d(0,${((1 - heroV) * -22).toFixed(2)}vh,0) scale(${(0.92 + heroV * 0.08).toFixed(4)})`;
+  }
+  const namesV = Math.round(st.names * 1000) / 1000;
+  if (namesV !== lastNames) {
+    lastNames = namesV;
+    namesEl.style.opacity = namesV;
+  }
+  const progV = Math.round(clamp(sy / maxScrollCached) * 1000) / 1000;
+  if (progV !== lastProg) {
+    lastProg = progV;
+    progressEl.style.transform = `scaleX(${progV})`;
+  }
 
   const y = st.y + enter.y + bump * 0.04;
   const s = st.s * enter.s * (1 - bump * 0.05);
-  // glow follows the can (shrinks while zoomed so it doesn't wash the close-up)
   const zoomGlow = 1 / Math.max(0.6, st.zoom);
-  setVar('--gx', `${(((st.x + 1) / 2) * W).toFixed(1)}px`);
-  setVar('--gy', `${(((1 - y) / 2) * H).toFixed(1)}px`);
-  setVar('--gs', `${(H * 1.15 * s * Math.min(zoomGlow, 1.6)).toFixed(0)}px`);
+  const gx = (((st.x + 1) / 2) * W).toFixed(1);
+  const gy = (((1 - y) / 2) * H).toFixed(1);
+  const gs = (1.15 * s * Math.min(zoomGlow, 1.6)).toFixed(3);
+  const glowT = `translate3d(${gx}px,${gy}px,0) translate(-50%,-50%) scale(${gs})`;
+  if (glowT !== lastGlow) {
+    lastGlow = glowT;
+    bdGlow.style.transform = glowT;
+  }
 
   if (!view) return;
   // --- can
@@ -551,8 +578,10 @@ ScrollTrigger.addEventListener('refresh', () => {
     panelContents.forEach((c) => ((c.style.opacity = ''), (c.style.transform = '')));
   }
   measure();
+  refreshMaxScroll();
 });
 measure();
+refreshMaxScroll();
 stackedMQ.addEventListener('change', () => ScrollTrigger.refresh());
 document.fonts.ready.then(() => {
   buildScrollFx();

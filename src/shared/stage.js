@@ -19,10 +19,11 @@ export function webglAvailable() {
 }
 
 export class Stage {
-  constructor({ zIndex = 5, maxDpr = 2 } = {}) {
+  constructor({ zIndex = 5, maxDpr = 1.5 } = {}) {
     this.ok = webglAvailable();
     this.views = [];
     this.hooks = new Set();
+    this._hadContent = false;
     if (!this.ok) return;
     const canvas = document.createElement('canvas');
     canvas.className = 'stage-canvas';
@@ -31,19 +32,33 @@ export class Stage {
     });
     document.body.appendChild(canvas);
     this.canvas = canvas;
-    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.75 : maxDpr));
+    this.mobile = window.matchMedia('(max-width: 768px)').matches;
+    const r = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
+    const gl = r.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+    const isSoft = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
+    const cap = isSoft ? 1 : this.mobile ? 1.25 : maxDpr;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 1.08;
     r.setClearColor(0x000000, 0);
     this.renderer = r;
     const pmrem = new THREE.PMREMGenerator(r);
-    this.env = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+    const room = new RoomEnvironment();
+    this.env = pmrem.fromScene(room, 0.04).texture;
+    room.dispose();
+    pmrem.dispose();
     this.reduced = prefersReducedMotion();
     this.last = performance.now();
-    this.mobile = window.matchMedia('(max-width: 768px)').matches;
-    this.labelSize = this.mobile ? { W: 2048, H: 1280 } : { W: 4096, H: 2560 };
+    this.labelSize = this.mobile || isSoft ? { W: 1024, H: 640 } : { W: 2048, H: 1280 };
     this._loop = this._loop.bind(this);
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -59,11 +74,11 @@ export class Stage {
   }
   /**
    * @param {HTMLElement} el   element whose box the can is drawn into
-   * @param {object} opts      { flavour, fov, distance, rig: {...}, drag, lights }
+   * @param {object} opts      { flavour, fov, distance, rig: {...}, drag, lights, fixed }
    */
   addView(el, opts = {}) {
     if (!this.ok) return null;
-    const { flavour = 'lemon', fov = 26, distance, rig: rigOpts = {}, drag = true, droplets = true } = opts;
+    const { flavour = 'lemon', fov = 26, distance, rig: rigOpts = {}, drag = true, droplets = true, fixed = false } = opts;
     const scene = new THREE.Scene();
     scene.environment = this.env;
     const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 200);
@@ -72,19 +87,18 @@ export class Stage {
     scene.add(rig);
     const lights = addStudioLights(scene, flavourById(flavour)?.accent);
     const view = {
-      el, scene, camera, can, rig, lights, visible: false, enabled: true,
-      fit: opts.fit ?? 1, // fraction of the element height the can should fill
+      el, scene, camera, can, rig, lights, visible: false, enabled: true, fixed,
+      fit: opts.fit ?? 1,
       distance,
-      autoCamera: opts.autoCamera ?? true, // false = you position view.camera yourself
-      shown: false, // becomes true once label + shaders are ready (then it scales in)
+      autoCamera: opts.autoCamera ?? true,
+      shown: false,
       reveal: 0,
+      _aspect: 0,
       setFlavour: (id) => {
         can.setFlavour(id);
         lights.setAccent(flavourById(id)?.accent || '#fff');
       },
     };
-    // Don't draw until the label exists and shaders are compiled off the main thread;
-    // this avoids a white, untextured can and a long first-frame stall.
     view.ready = (async () => {
       await can.ready;
       await new Promise((r) => requestAnimationFrame(r));
@@ -100,14 +114,12 @@ export class Stage {
     this._scheduleWarmup();
     return view;
   }
-  /** Resolves when every current view is ready (or after `timeout` ms). */
   ready(timeout = 6000) {
     return Promise.race([Promise.all(this.views.map((v) => v.ready)), new Promise((r) => setTimeout(r, timeout))]);
   }
   _scheduleWarmup() {
     if (this._warm) return;
     this._warm = true;
-    // once visible cans are ready, pre-build the other flavour labels so swaps don't hitch
     setTimeout(async () => {
       await this.ready();
       const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
@@ -127,35 +139,68 @@ export class Stage {
   }
   _loop(now = performance.now()) {
     requestAnimationFrame(this._loop);
+    if (document.hidden) {
+      this.last = now;
+      return;
+    }
     const dt = Math.min((now - this.last) / 1000, 0.05);
     this.last = now;
-    this.hooks.forEach((fn) => fn(dt));
-    const r = this.renderer;
     const { w, h } = this.size;
+
+    // Run hooks first (scroll / Lenis / choreography)
+    this.hooks.forEach((fn) => fn(dt));
+
+    // Measure non-fixed view rects in one pass (avoids read/write interleaving)
+    const active = [];
+    for (const v of this.views) {
+      if (!v.enabled || !v.shown) {
+        v.visible = false;
+        continue;
+      }
+      const b = v.fixed
+        ? { left: 0, top: 0, right: w, bottom: h, width: w, height: h }
+        : v.el.getBoundingClientRect();
+      v.visible = b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width > 0 && b.height > 0;
+      if (v.visible) active.push([v, b]);
+    }
+
+    const r = this.renderer;
+    if (!active.length) {
+      // Clear once when all cans scroll off-screen; don't re-clear & re-composite an empty full-screen canvas every frame
+      if (this._hadContent) {
+        r.setScissorTest(false);
+        r.clear();
+        this._hadContent = false;
+      }
+      return;
+    }
+
+    this._hadContent = true;
     r.setScissorTest(false);
     r.clear();
     r.setScissorTest(true);
-    for (const v of this.views) {
-      if (!v.enabled) continue;
-      const b = v.el.getBoundingClientRect();
-      v.visible = b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width > 0;
-      if (!v.visible || !v.shown) continue;
+    for (const [v, b] of active) {
       v.rig.update(dt, this.reduced);
       if (v.reveal < 1) {
-        v.reveal = this.reduced ? 1 : Math.min(1, v.reveal + dt / 0.9);
+        v.reveal = this.reduced ? 1 : Math.min(1, v.reveal + dt / 0.85);
         const e = 1 - Math.pow(1 - v.reveal, 3);
         v.rig.spin.scale.setScalar(0.86 + 0.14 * e);
         v.rig.spin.position.y = -1.2 * (1 - e);
       }
       const cam = v.camera;
-      cam.aspect = b.width / b.height;
-      if (v.autoCamera !== false) {
-        // distance so the can (≈14.8 tall, plus float room) fills `fit` of the element height
-        const d = v.distance ?? (17 / v.fit) / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
-        cam.position.set(0, 0, d);
-        cam.lookAt(0, 0, 0);
+      const aspect = b.width / b.height;
+      if (Math.abs(aspect - v._aspect) > 0.0005) {
+        v._aspect = aspect;
+        cam.aspect = aspect;
+        cam.updateProjectionMatrix();
       }
-      cam.updateProjectionMatrix();
+      if (v.autoCamera !== false) {
+        const d = v.distance ?? (17 / v.fit) / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
+        if (cam.position.z !== d) {
+          cam.position.set(0, 0, d);
+          cam.lookAt(0, 0, 0);
+        }
+      }
       r.setViewport(b.left, h - b.bottom, b.width, b.height);
       r.setScissor(b.left, h - b.bottom, b.width, b.height);
       r.render(v.scene, cam);
