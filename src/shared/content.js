@@ -22,8 +22,7 @@ export const FLAVOURS = [
     image: 'img/can-lemon.webp',
     // DRAFT copy
     blurb: 'Sharp, bright, unapologetic.',
-    description:
-      'Real lemon, ice-cold fizz and not a gram of sugar. Tart up front, clean at the finish, impossible to put down. The lemonade you grew up with, minus the rules.',
+    description: 'Real lemon, ice-cold fizz, zero sugar. Sharp, clean, impossible to put down.',
     notes: ['Zesty lemon', 'Crisp fizz', 'Clean finish'],
     specs: [
       ['Size', '330 ml'],
@@ -44,8 +43,7 @@ export const FLAVOURS = [
     image: 'img/can-guava.webp',
     // DRAFT copy
     blurb: 'Sweet heat. Zero sugar.',
-    description:
-      'Lush pink guava hits first, then a slow chilli burn sneaks up behind it. Tropical, fiery and a little bit wrong in all the right ways. The lemonade that refuses to behave.',
+    description: 'Ripe pink guava up front, slow chilli heat behind. Zero sugar.',
     notes: ['Ripe guava', 'Slow chilli heat', 'Lemon zing'],
     specs: [
       ['Size', '330 ml'],
@@ -60,14 +58,13 @@ export const ABOUT = {
   title: 'About us',
   lead: 'Lemonade got boring. So we broke it.',
   body: [
-    'Misfit started with one complaint: every lemonade on the shelf tasted the same. Too sweet, too safe, too polite. So we went the other way.',
-    'Real fruit. Zero sugar. Flavours that don\u2019t ask for permission. Two cans, one attitude, made for anyone who never fit the mould and never wanted to.',
+    'Every lemonade on the shelf tasted too sweet and too safe. So we made real-fruit, zero-sugar cans that never fit the mould.',
   ],
 };
 
 export const CONTACT = {
   title: 'Contact',
-  lead: 'Stockists, collabs, or just want to say hi? Drop us a line.', // DRAFT
+  lead: 'Stockists, collabs, or just say hi.', // DRAFT
 };
 
 export const formatPrice = (n) =>

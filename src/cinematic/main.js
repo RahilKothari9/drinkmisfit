@@ -40,8 +40,7 @@ $$('[data-logo]').forEach((el) => {
   el.querySelectorAll('path').forEach((p) => p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1));
 });
 
-// "Real fruit. Zero sugar. Flavours that don't ask for permission."
-$('[data-manifesto-sub]').textContent = ABOUT.body[1].split(/(?<=\.)\s+/).slice(0, 3).join(' ');
+$('[data-manifesto-sub]').textContent = 'Real fruit. Zero sugar.';
 $('[data-about-title]').textContent = ABOUT.title;
 $('[data-about-lead]').textContent = ABOUT.lead;
 $('[data-about-body]').innerHTML = ABOUT.body.map((p) => `<p>${p}</p>`).join('');
@@ -66,10 +65,8 @@ $('[data-track]').insertAdjacentHTML(
     <div class="fl-content">
       <p class="fl-num">${pad(i + 1)}<span> / ${pad(N)}</span></p>
       <h3 class="fl-name"><span>${first}</span> <em>${rest.join(' ')}</em></h3>
-      <p class="fl-blurb">${f.blurb}</p>
       <p class="fl-desc">${f.description}</p>
       <dl class="fl-specs">${f.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <ul class="fl-notes" aria-label="Tasting notes">${f.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
       <div class="fl-buy">
         <p class="fl-price"><strong>${formatPrice(f.price)}</strong><span>per can</span></p>
         <div class="qty" role="group" aria-label="Quantity of ${f.name}">

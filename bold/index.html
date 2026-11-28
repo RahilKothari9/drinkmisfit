@@ -62,15 +62,7 @@
         <div class="hero-flood" data-hero-flood aria-hidden="true"></div>
         <div class="hero-words" data-hero-words aria-hidden="true"></div>
 
-        <div class="hero-can" data-hero-can aria-label="3D can. Drag to spin." role="img">
-          <img class="can-fallback" data-hero-fallback src="../img/can-lemon.webp" alt="" draggable="false" />
-        </div>
-
-        <h1 class="hero-title">
-          <span class="ht-line">Zero sugar.</span>
-          <span class="ht-line ht-line--box">All attitude.</span>
-          <span class="sr-only">Drink Misfit zero sugar lemonade.</span>
-        </h1>
+        <h1 class="sr-only">Drink Misfit — zero sugar lemonade</h1>
 
         <div class="sticker sticker--badge" data-badge aria-hidden="true">
           <svg viewBox="0 0 200 200" class="badge-ring">
@@ -80,21 +72,23 @@
           <span class="badge-core"><b>0g</b><small>sugar</small></span>
         </div>
 
-        <p class="hero-hint" aria-hidden="true"><svg><use href="#i-spin"/></svg>Drag the can</p>
-
-        <div class="hero-info" data-hero-info aria-live="off">
-          <div class="hero-info-text" data-hero-text></div>
-          <div class="hero-cta">
-            <button class="btn btn--ink" type="button" data-hero-add>Add to cart <span data-hero-price></span></button>
-            <a class="btn btn--paper" href="#shop" data-nav>Taste notes</a>
-          </div>
+        <div class="hero-can" data-hero-can aria-label="3D can. Drag to spin." role="img">
+          <img class="can-fallback" data-hero-fallback src="../img/can-lemon.webp" alt="" draggable="false" />
         </div>
 
-        <div class="hero-controls">
-          <button class="ctl" type="button" data-prev aria-label="Previous flavour"><svg class="flip"><use href="#i-arrow"/></svg></button>
-          <div class="dots" data-dots role="group" aria-label="Choose flavour"></div>
-          <button class="ctl" type="button" data-next aria-label="Next flavour"><svg><use href="#i-arrow"/></svg></button>
-          <button class="ctl ctl--sm" type="button" data-toggle aria-label="Pause autoplay"><svg data-toggle-icon><use href="#i-pause"/></svg></button>
+        <div class="hero-bar">
+          <div class="hero-info" data-hero-info aria-live="off">
+            <div class="hero-info-text" data-hero-text></div>
+            <div class="hero-cta">
+              <button class="btn btn--ink" type="button" data-hero-add>Add to cart <span data-hero-price></span></button>
+            </div>
+          </div>
+
+          <div class="hero-controls">
+            <button class="ctl" type="button" data-prev aria-label="Previous flavour"><svg class="flip"><use href="#i-arrow"/></svg></button>
+            <div class="dots" data-dots role="group" aria-label="Choose flavour"></div>
+            <button class="ctl" type="button" data-next aria-label="Next flavour"><svg><use href="#i-arrow"/></svg></button>
+          </div>
         </div>
       </section>
 
@@ -109,15 +103,7 @@
         <div class="mf-lines" data-manifesto>
           <p class="mf-line" style="--c: var(--lemon)">Zero sugar.</p>
           <p class="mf-line" style="--c: var(--guava)">Real fruit.</p>
-          <p class="mf-line" style="--c: var(--lime)">All attitude.</p>
-          <p class="mf-line mf-line--small" style="--c: var(--paper)">Never fit</p>
-          <p class="mf-line mf-line--small" style="--c: var(--paper)">the mould.</p>
-        </div>
-        <div class="mf-foot">
-          <p class="mf-note">Lemonade with the sugar ripped out and the volume turned all the way up. Two flavours. Zero apologies.</p>
-          <div class="mf-sticker" aria-hidden="true">
-            <span data-logo="sticker"></span>
-          </div>
+          <p class="mf-line mf-line--small" style="--c: var(--paper)">Never fit the mould.</p>
         </div>
       </section>
 
@@ -125,7 +111,6 @@
       <section class="shop" id="shop" aria-labelledby="shop-h">
         <div class="shop-head">
           <h2 class="shop-title" id="shop-h">Pick your <span class="tag tag--guava">misfit.</span></h2>
-          <p class="shop-sub">Two cans. Both loud. Both zero sugar. Grab one, grab twelve, nobody’s judging.</p>
         </div>
         <div class="cards" data-cards></div>
       </section>
@@ -140,11 +125,6 @@
           </div>
           <div class="about-note">
             <div class="about-body" data-about-body></div>
-            <ul class="about-stickers" aria-label="What's in the can">
-              <li class="chip chip--lemon">Zero sugar</li>
-              <li class="chip chip--guava">Real fruit</li>
-              <li class="chip chip--ink">Two cans, one attitude</li>
-            </ul>
           </div>
         </div>
       </section>

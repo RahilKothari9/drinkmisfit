@@ -175,7 +175,6 @@ const heroInfo = $('[data-hero-info]');
 const heroPrice = $('[data-hero-price]');
 const dotsEl = $('[data-dots]');
 const badge = $('[data-badge]');
-const toggleBtn = $('[data-toggle]');
 const themeMeta = $('meta[name="theme-color"]');
 
 wordsEl.innerHTML = FLAVOURS.map(
@@ -186,7 +185,7 @@ dotsEl.innerHTML = FLAVOURS.map(
 ).join('');
 const words = $$('.hero-word', wordsEl);
 const dots = $$('.dot', dotsEl);
-const infoHTML = (f) => `<p class="hi-name">${f.name}</p><p class="hi-blurb">${f.blurb}</p>`;
+const infoHTML = (f) => `<p class="hi-name">${f.name}</p>`;
 
 let index = 0;
 let animating = false;
@@ -320,13 +319,6 @@ dotsEl.addEventListener('click', (e) => {
   const d = e.target.closest('[data-dot]');
   if (d) go(Number(d.dataset.dot), { user: true });
 });
-const setPaused = (p) => {
-  userPaused = p;
-  toggleBtn.setAttribute('aria-label', p ? 'Play autoplay' : 'Pause autoplay');
-  $('[data-toggle-icon] use').setAttribute('href', p ? '#i-play' : '#i-pause');
-};
-setPaused(userPaused);
-toggleBtn.addEventListener('click', () => setPaused(!userPaused));
 
 // pause while hovering the can / controls, or while keyboard focus is inside the slider
 [heroCan, $('.hero-controls'), heroInfo].forEach((el) => {
@@ -437,7 +429,7 @@ if (!reduced) {
 // ================================================================== MANIFESTO
 {
   const lines = $$('.mf-line');
-  const colours = ['#f2de5c', '#ea638c', '#a8d96c', '#f7f4ec', '#f7f4ec'];
+  const colours = ['#f2de5c', '#ea638c', '#f7f4ec'];
   if (reduced) {
     $('.manifesto').classList.add('mf-static');
   } else {
@@ -465,7 +457,6 @@ if (!reduced) {
         { xPercent: -5 * dir, ease: 'none', scrollTrigger: { trigger: '.manifesto', start: 'top bottom', end: 'bottom top', scrub: true } }
       );
     });
-    gsap.fromTo('.mf-sticker', { rotate: -30 }, { rotate: 40, ease: 'none', scrollTrigger: { trigger: '.mf-foot', start: 'top bottom', end: 'bottom top', scrub: true } });
     document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 }
@@ -481,14 +472,11 @@ cardsEl.innerHTML = FLAVOURS.map(
       <div class="card-view" data-card-can="${f.id}" role="img" aria-label="${f.name} can, drag to spin">
         <img class="can-fallback" src="${BASE}${f.image}" alt="" loading="lazy" draggable="false" />
       </div>
-      <span class="card-hint" aria-hidden="true">Drag to spin</span>
     </div>
     <div class="card-body">
+      <p class="card-meta">330 ml · Zero sugar</p>
       <h3 class="card-name" id="card-${f.id}">${f.name}</h3>
-      <p class="card-blurb">${f.blurb}</p>
       <p class="card-desc">${f.description}</p>
-      <ul class="notes" aria-label="Tasting notes">${f.notes.map((n) => `<li class="chip">${n}</li>`).join('')}</ul>
-      <dl class="specs">${f.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <div class="buy">
         <div class="stepper" role="group" aria-label="Quantity of ${f.name}">
           <button type="button" data-q="-1" aria-label="Decrease quantity" disabled>${icon('minus')}</button>

@@ -59,15 +59,11 @@ track.innerHTML = FLAVOURS.map(
         <img class="can-fallback" src="${BASE}${f.image}" alt="${f.name} can" draggable="false" />
       </div>
       <p class="slide-name">${f.name}</p>
-      <p class="slide-hint">Drag to spin</p>
     </div>
     <div class="slide-info">
-      <span class="chip">Zero sugar</span>
+      <span class="chip">Zero sugar · 330 ml</span>
       <h2 class="slide-title">${f.name}</h2>
-      <p class="slide-blurb">${f.blurb}</p>
       <p class="slide-desc">${f.description}</p>
-      <dl class="specs">${f.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <ul class="notes" aria-label="Tasting notes">${f.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
       <p class="price">Price <strong>${formatPrice(f.price)}</strong></p>
       <div class="buy">
         <div class="qty" role="group" aria-label="Quantity">
@@ -78,7 +74,6 @@ track.innerHTML = FLAVOURS.map(
         </div>
         <button class="btn-outline" data-add="${f.id}">Add to cart</button>
       </div>
-      <p class="also">Also try <button data-goto-slide="${(i + 1) % FLAVOURS.length}">${FLAVOURS[(i + 1) % FLAVOURS.length].name}</button></p>
     </div>
   </article>`
 ).join('');
