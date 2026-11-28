@@ -1,11 +1,10 @@
 // Drink Misfit · CINEMATIC variant
-// One hero can lives in a fixed full-screen view and is choreographed by scroll.
-// Scroll position -> keyframe track -> can transform + backdrop CSS vars, evaluated every
-// frame in the Stage loop so 3D and DOM stay perfectly in sync.
+// Single-loop architecture: Lenis -> sub-pixel scroll -> keyframe track -> DOM + Three.js
+// all evaluated in the exact same frame so 3D, horizontal track, and copy stay locked together.
+// On mobile (stacked layout), Flavour & About slots use dedicated inline 3D views so cans scroll
+// naturally inside their slots and never collide with text!
 import './style.css';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import * as THREE from 'three';
 import { FLAVOURS, ABOUT, CONTACT, BRAND, formatPrice, flavourById } from '../shared/content.js';
@@ -13,8 +12,6 @@ import { logoSVG } from '../shared/logo.js';
 import { cart } from '../shared/cart.js';
 import { mountCartUI, mountVariantSwitcher } from '../shared/ui.js';
 import { Stage, prefersReducedMotion } from '../shared/stage.js';
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const BASE = '../';
 const $ = (s, el = document) => el.querySelector(s);
@@ -26,9 +23,12 @@ let stacked = stackedMQ.matches;
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / Math.max(0.0001, b - a));
+  return t * t * (3 - 2 * t);
+};
 const E = {
-  io: gsap.parseEase('power2.inOut'),
-  sine: gsap.parseEase('sine.inOut'),
+  sine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
   lin: (t) => t,
 };
 const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
@@ -40,7 +40,6 @@ $$('[data-logo]').forEach((el) => {
   el.querySelectorAll('path').forEach((p) => p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1));
 });
 
-$('[data-manifesto-sub]').textContent = 'Real fruit. Zero sugar.';
 $('[data-about-title]').textContent = ABOUT.title;
 $('[data-about-lead]').textContent = ABOUT.lead;
 $('[data-about-body]').innerHTML = ABOUT.body.map((p) => `<p>${p}</p>`).join('');
@@ -52,16 +51,15 @@ $$('[data-email-link]').forEach((a) => {
   a.textContent = BRAND.email;
 });
 
-// ---------------------------------------------------------------- flavour panels
+// ---------------------------------------------------------------- flavour panels (2 direct panels: Lemon -> Guava)
 const N = FLAVOURS.length;
 const pad = (n) => String(n).padStart(2, '0');
-$('[data-track]').insertAdjacentHTML(
-  'beforeend',
-  FLAVOURS.map((f, i) => {
-    const [first, ...rest] = f.name.split(' ');
-    return `
+const track = $('[data-track]');
+track.innerHTML = FLAVOURS.map((f, i) => {
+  const [first, ...rest] = f.name.split(' ');
+  return `
   <article class="fl-panel" id="${f.id}" style="--accent:${f.accent};--accent-2:${f.accentDeep}" aria-label="${f.name}">
-    <div class="fl-slot"><img class="fallback" src="${BASE}${f.image}" alt="${f.name} can" width="400" height="940" loading="lazy" /></div>
+    <div class="fl-slot" data-slot-can="${f.id}"><img class="fallback" src="${BASE}${f.image}" alt="${f.name} can" width="400" height="940" loading="lazy" draggable="false" /></div>
     <div class="fl-content">
       <p class="fl-num">${pad(i + 1)}<span> / ${pad(N)}</span></p>
       <h3 class="fl-name"><span>${first}</span> <em>${rest.join(' ')}</em></h3>
@@ -78,58 +76,86 @@ $('[data-track]').insertAdjacentHTML(
       </div>
     </div>
   </article>`;
-  }).join('')
-);
-$('[data-fl-index]').innerHTML = FLAVOURS.map(
-  (f, i) => `<li style="--c:${f.accent}"><a href="#${f.id}"><span>${pad(i + 1)}</span>${f.name}<i aria-hidden="true">→</i></a></li>`
-).join('');
-$('[data-fl-dots]').innerHTML = `${FLAVOURS.map((f) => `<span style="--c:${f.accent}">${f.short}</span>`).join('<i><b></b></i>')}`;
+}).join('');
+
+const flDotsEl = $('[data-fl-dots]');
+flDotsEl.innerHTML = `${FLAVOURS.map(
+  (f) => `<button type="button" data-jump="#${f.id}" style="--c:${f.accent}">${f.short}</button>`
+).join('<i><b></b></i>')}`;
+
 const namesEl = $('[data-names]');
 namesEl.innerHTML = `<div class="bd-names-strip">${FLAVOURS.map((f) => `<span style="--c:${f.accent}">${f.name}</span>`).join('')}</div>`;
 const namesStrip = $('.bd-names-strip');
-const track = $('[data-track]');
 const panels = $$('.fl-panel', track);
 const panelContents = panels.map((p) => $('.fl-content', p));
 
-// ---------------------------------------------------------------- smooth scroll
+// ---------------------------------------------------------------- smooth scroll (single rAF owner = Stage)
 let lenis = null;
 if (!reduced) {
-  lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  if (!root.classList.contains('intro-on')) gsap.ticker.lagSmoothing(0);
+  lenis = new Lenis({
+    autoRaf: false,
+    lerp: 0.11,
+    wheelMultiplier: 1.0,
+    smoothWheel: true,
+    syncTouch: false,
+    prevent: (node) => !!node.closest?.('.cart-drawer, .menu'),
+  });
+  new MutationObserver(() => {
+    const open = root.classList.contains('cart-open') || root.classList.contains('menu-open') || root.classList.contains('intro-on');
+    open ? lenis.stop() : lenis.start();
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
 }
-const scrollToY = (y, { immediate = false, duration = 1.6 } = {}) => {
-  if (lenis) lenis.scrollTo(y, { immediate, duration, force: true });
-  else window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' });
+const scrollToY = (y, { immediate = false, duration = 1.2 } = {}) => {
+  if (lenis) {
+    if (lenis.isStopped) lenis.start();
+    lenis.scrollTo(y, { immediate, duration, force: true });
+  } else {
+    window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' });
+  }
 };
 
 // ---------------------------------------------------------------- 3D stage
-// (created after the GSAP ticker so Lenis updates the scroll before we read it each frame)
 const stage = new Stage({ zIndex: 1 });
 let view = null;
+const inlineViews = []; // active ONLY in stacked/mobile mode for .fl-slot & .about-slot
 if (stage.ok) {
   root.classList.add('webgl');
   view = stage.addView($('.can-stage'), { flavour: 'lemon', fixed: true, autoCamera: false, drag: false, droplets: true, rig: { idleSpeed: 0 } });
-  view.rig.rotation.order = 'ZXY'; // spin around the can's own axis, then lean
-  view.rig.tiltAmt = 0.7;
+  view.rig.rotation.order = 'ZXY';
+  view.rig.tiltAmt = 0.65;
   window.addEventListener(
     'pointermove',
     (e) => e.pointerType !== 'touch' && view.rig.pointer.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)),
     { passive: true }
   );
+  // Dedicated inline views for mobile/stacked flavour & about slots (zero text collision!)
+  $$('[data-slot-can]').forEach((el) => {
+    const v = stage.addView(el, { flavour: el.dataset.slotCan, fit: 0.9, rig: { idleSpeed: 0.35 } });
+    v.enabled = stacked;
+    inlineViews.push(v);
+  });
+  const abSlot = $('.about-slot');
+  if (abSlot) {
+    const v = stage.addView(abSlot, { flavour: 'lemon', fit: 0.88, rig: { idleSpeed: 0.35 } });
+    v.enabled = stacked;
+    inlineViews.push(v);
+  }
 } else {
   root.classList.add('no-webgl');
 }
 
 // ---------------------------------------------------------------- keyframe track
-const DEF = { x: 0, y: 0, s: 1, rx: 0, rz: 0, spin: 0, zoom: 1, camY: 0, idle: 0, mix: 0, hero: 0, names: 0 };
+const DEF = { x: 0, y: 0, s: 1, rx: 0, rz: 0, spin: 0, zoom: 1, camY: 0, idle: 0, mix: 0, hero: 0, names: 0, showHero: 1 };
 const KEYS = Object.keys(DEF);
-const HOLD = { a: 0.07, b: 0.35, c: 0.55, d: 0.86 }; // desktop track: intro | -> lemon | hold | -> guava | hold
+const FL_START = 0.16;
+const FL_END = 0.84;
 const FOV_TAN = Math.tan(THREE.MathUtils.degToRad(13));
 let FIT = 0.78;
 let frames = [];
 const R = {};
+let chapterEls = [];
+let chapterTops = [];
+let maxScrollCached = 1;
 
 function snapshotAnchor(el, fill = 0.9) {
   const r = el.getBoundingClientRect();
@@ -167,9 +193,10 @@ function evaluate(sy, H) {
 
 function measure() {
   stacked = stackedMQ.matches;
+  inlineViews.forEach((v) => (v.enabled = stacked));
   const vh = innerHeight;
   const narrow = innerWidth < 769;
-  FIT = narrow ? 0.7 : 0.78;
+  FIT = narrow ? 0.66 : 0.78;
   const man = $('#manifesto');
   const fl = $('#flavours');
   const cu = $('#detail');
@@ -181,110 +208,199 @@ function measure() {
     F1: docTop(fl) + fl.offsetHeight - vh,
     C0: docTop(cu),
     C1: docTop(cu) + cu.offsetHeight - vh,
-    A0: docTop(ab) - vh * 0.1,
+    A0: docTop(ab) - vh * 0.05,
   });
+  maxScrollCached = Math.max(1, document.documentElement.scrollHeight - vh);
+  chapterEls = $$('[data-chapter]');
+  chapterTops = chapterEls.map((el) => docTop(el));
+
   const K = [];
   let cur = { ...DEF };
-  const key = (at, v = {}, { ease = E.io, anchor = null, fill } = {}) => {
+  const key = (at, v = {}, { ease = E.sine, anchor = null, fill } = {}) => {
     cur = { ...cur, ...v };
     const prev = K[K.length - 1];
     const anchorBox = anchor ? snapshotAnchor(anchor, fill) : null;
     K.push({ at: Math.max(at, prev ? prev.at : 0), v: { ...cur }, ease, anchorBox });
   };
-  const zk = narrow ? 1.35 : 1; // close-up zoom is gentler on portrait screens
-
-  key(0, { x: 0, y: narrow ? 0.02 : 0.0, s: narrow ? 1.05 : 0.9, idle: 1, hero: 1 });
-  key(R.M0, narrow ? { x: 0.42, y: -0.42, s: 0.62, rz: -0.22, rx: 0.06, spin: -0.7, idle: 0, hero: 0 } : { x: 0.5, y: 0, s: 0.92, rz: -0.2, rx: 0.06, spin: -0.7, idle: 0, hero: 0 });
-  key(R.M1, narrow ? { y: -0.38, rz: -0.12, spin: -1.6 } : { x: 0.48, y: 0.02, s: 0.94, rz: -0.1, spin: -1.6 }, { ease: E.lin });
 
   if (!stacked) {
-    const P = (p) => R.F0 + (R.F1 - R.F0) * p;
-    key(R.F0, { x: -0.5, y: -0.02, s: 0.9, rz: 0, rx: 0, spin: -TAU, names: 1 });
-    key(P(HOLD.a), {});
-    key(P(HOLD.b), { s: 0.98, spin: -TAU });
-    key(P(HOLD.c), {});
-    key(P(HOLD.d), { spin: 0, mix: 1 }); // one full turn; label swaps when the back faces us
-    key(R.F1, {});
-  } else {
-    const L = $('#lemon .fl-slot');
-    const G = $('#guava .fl-slot');
-    const centred = (el) => docTop(el) + el.offsetHeight / 2 - vh / 2;
-    const aL = centred(L);
-    const aG = centred(G);
-    key(aL, { rz: 0, rx: 0, spin: -TAU, mix: 0 }, { anchor: L, fill: 0.92 });
-    key(aL + vh * 0.15, {}, { anchor: L, fill: 0.92, ease: E.lin });
-    key(aG, { spin: 0, mix: 1 }, { anchor: G, fill: 0.92 });
-    key(aG + vh * 0.15, {}, { anchor: G, fill: 0.92, ease: E.lin });
-  }
+    // ===== DESKTOP: one continuous choreographed hero can =====
+    key(0, { x: 0, y: 0.02, s: 0.86, idle: 1, hero: 1, showHero: 1 });
+    key(R.M0, { x: 0.46, y: 0, s: 0.88, rz: -0.15, rx: 0.05, spin: -0.6, idle: 0, hero: 0 });
+    key(R.M1, { x: 0.45, y: 0.02, s: 0.9, rz: -0.08, spin: -1.3 }, { ease: E.lin });
 
-  const Q = (q) => R.C0 + (R.C1 - R.C0) * q;
-  key(R.C0, { x: 0, y: 0, s: 1, rz: 0, rx: 0, spin: 0, zoom: 1, camY: 0, names: 0, mix: 1 });
-  key(Q(0.24), { zoom: 0.46 * zk, camY: 0.9, spin: -0.55 });
-  key(Q(0.68), { zoom: 0.42 * zk, camY: -0.9, spin: 0.45 }, { ease: E.sine });
-  key(Q(0.86), { zoom: 0.5 * zk, camY: 5.6, rx: 0.5, spin: 0.15 });
-  key(R.C1, { zoom: 0.54 * zk, camY: 5.9, rx: 0.55, spin: 0 }, { ease: E.lin });
-  // settle into the About slot: a full turn back to Classic Lemonade, idle spin resumes
-  key(R.A0, { zoom: 1, camY: 0, rx: 0, rz: 0, spin: TAU, mix: 0, idle: 1 }, { anchor: $('.about-slot'), fill: 0.86 });
+    const P = (p) => R.F0 + (R.F1 - R.F0) * p;
+    key(R.F0, { x: -0.48, y: -0.02, s: 0.9, rz: 0, rx: 0, spin: -TAU, names: 1, mix: 0 });
+    key(P(FL_START), { spin: -TAU - 0.15 }, { ease: E.lin });
+    key(P(FL_END), { spin: -0.15, mix: 1 }, { ease: E.sine });
+    key(R.F1, { spin: 0, mix: 1 }, { ease: E.lin });
+
+    // Close-up: gentler 0.56 macro zoom keeps 330 ML / ZERO SUGAR / REAL FRUIT 100% clear of can edges
+    const Q = (q) => R.C0 + (R.C1 - R.C0) * q;
+    key(R.C0, { x: 0, y: -0.02, s: 1, rz: 0, rx: 0, spin: 0, zoom: 1, camY: 0, names: 0, mix: 1 });
+    key(Q(0.22), { zoom: 0.56, camY: 0.6, spin: -0.35 });
+    key(Q(0.64), { zoom: 0.54, camY: -0.5, spin: 0.3 }, { ease: E.lin });
+    key(Q(0.88), { zoom: 0.58, camY: 5.5, rx: 0.48, spin: 0.1 });
+    key(R.C1, { zoom: 0.62, camY: 5.8, rx: 0.52, spin: 0 }, { ease: E.lin });
+
+    key(R.A0, { zoom: 1, camY: 0, rx: 0, rz: 0, spin: TAU, mix: 0, idle: 1 }, { anchor: $('.about-slot'), fill: 0.86 });
+  } else {
+    // ===== MOBILE / STACKED: hero can drives Hero, Manifesto (bottom half), and Close-up (upper center);
+    // inline 3D views own the Flavour & About slots so cans NEVER drift behind text! =====
+    key(0, { x: 0, y: 0.02, s: 0.94, idle: 1, hero: 1, showHero: 1 });
+    // Manifesto: can sits cleanly in the lower half below the headline + subtitle
+    key(R.M0, { x: 0, y: -0.46, s: 0.54, rz: -0.08, rx: 0.04, spin: -0.6, idle: 0, hero: 0, showHero: 1 });
+    key(R.M1, { x: 0, y: -0.44, s: 0.54, rz: -0.04, spin: -1.2, showHero: 1 }, { ease: E.lin });
+    // Scroll upward 1:1 with Manifesto unpinning (2.0 NDC per 1.0 vh) before handing off to inline Lemon can
+    key(R.M1 + vh * 0.85, { y: 1.26, showHero: 1 }, { ease: E.lin });
+    key(R.M1 + vh * 0.92, { y: 1.4, showHero: 0 }, { ease: E.lin });
+    // Stay hidden through Flavours (inline slot views handle Lemon & Guava), then enter Close-up 1:1 from below
+    key(R.C0 - vh * 0.92, { x: 0, y: -1.48, s: 0.92, rz: 0, rx: 0, spin: -0.25, zoom: 0.84, camY: 0.3, mix: 1, showHero: 0 }, { ease: E.lin });
+    key(R.C0 - vh * 0.85, { y: -1.35, showHero: 1 }, { ease: E.lin });
+    // Close-up: locked inside sticky container (upper-middle above bottom callout pills)
+    const Q = (q) => R.C0 + (R.C1 - R.C0) * q;
+    key(R.C0, { y: 0.08, s: 0.92, zoom: 0.84, camY: 0.3, spin: -0.25, showHero: 1 }, { ease: E.lin });
+    key(Q(0.55), { y: 0.08, s: 0.92, zoom: 0.8, camY: -0.25, spin: 0.25, showHero: 1 }, { ease: E.lin });
+    key(Q(0.88), { y: 0.06, s: 0.92, zoom: 0.82, camY: 2.2, rx: 0.34, spin: 0.1, showHero: 1 });
+    key(R.C1, { y: 0.06, s: 0.92, zoom: 0.82, camY: 2.4, rx: 0.36, spin: 0, showHero: 1 }, { ease: E.lin });
+    // Scroll upward 1:1 with Close-up unpinning (2.0 * zoom = 1.64 NDC per 1.0 vh — zero black gap!)
+    key(R.C1 + vh * 0.88, { y: 1.5, showHero: 1 }, { ease: E.lin });
+    key(R.C1 + vh * 0.96, { y: 1.64, showHero: 0 }, { ease: E.lin });
+  }
   frames = K;
 }
 
-// ---------------------------------------------------------------- per-frame update
+// ---------------------------------------------------------------- per-frame synchronized DOM + 3D update
 const LEMON = [245, 217, 10];
 const GUAVA = [255, 61, 127];
 const accentColor = new THREE.Color();
+
 const bdGlow = $('.bd-glow');
 const bdHero = $('.bd-hero');
 const progressEl = $('.progress');
-const flDotsEl = $('[data-fl-dots]');
+const manWords = $$('[data-manifesto] .mw');
+const manSub = $('.manifesto-sub');
+const manTag = $('.manifesto .chapter-tag');
+const letterboxes = $$('.letterbox');
+const closeupTag = $('.closeup-tag');
+const callouts = $$('.callout');
+const hudNum = $('[data-hud-num]');
+const hudName = $('[data-hud-name]');
+const navLinks = $$('.nav-links a');
+
 let lastAcc = '';
 let lastHero = -1;
 let lastNames = -1;
 let lastProg = -1;
 let lastGlow = '';
-let maxScrollCached = 1;
-const refreshMaxScroll = () => (maxScrollCached = Math.max(1, document.documentElement.scrollHeight - innerHeight));
+let lastTrackU = -1;
+let lastDotsOp = -1;
+let lastChapter = -1;
+let stripW = 0;
+
 const enter = { y: 0, s: 1, spin: 0 };
 const kick = { a: 0 };
 let idleA = 0;
 let flavourNow = 'lemon';
-let lastTrackU = -1;
-let stripW = 0;
 
 function trackU(sy) {
   const p = clamp((sy - R.F0) / Math.max(1, R.F1 - R.F0));
-  if (p < HOLD.a) return 0;
-  if (p < HOLD.b) return 0.5 * E.io((p - HOLD.a) / (HOLD.b - HOLD.a));
-  if (p < HOLD.c) return 0.5;
-  if (p < HOLD.d) return 0.5 + 0.5 * E.io((p - HOLD.c) / (HOLD.d - HOLD.c));
-  return 1;
+  if (p <= FL_START) return 0;
+  if (p >= FL_END) return 1;
+  return E.sine((p - FL_START) / (FL_END - FL_START));
+}
+
+function syncManifesto(sy, H) {
+  if (reduced) return;
+  const start = R.M0 - H * 0.55;
+  const end = R.M0 + Math.max(1, R.M1 - R.M0) * 0.35;
+  const p = clamp((sy - start) / Math.max(1, end - start));
+  manWords.forEach((w, i) => {
+    const t = smoothstep(i * 0.14, i * 0.14 + 0.5, p);
+    w.style.opacity = (0.45 + 0.55 * t).toFixed(3);
+    w.style.transform = `translate3d(0,${((1 - t) * 14).toFixed(1)}px,0)`;
+  });
+  const subT = smoothstep(0.2, 0.8, p);
+  const subOp = (0.4 + 0.6 * subT).toFixed(3);
+  const subTr = `translate3d(0,${((1 - subT) * 12).toFixed(1)}px,0)`;
+  manSub.style.opacity = subOp;
+  manSub.style.transform = subTr;
+  manTag.style.opacity = subOp;
+}
+
+function syncCloseup(sy, H) {
+  if (reduced) return;
+  // Enter smoothly as #detail scrolls into view (immediately legible at q = 0),
+  // hold at full brightness throughout the entire pinned section, fade softly as it unpins
+  const enter = smoothstep(R.C0 - H * 0.38, R.C0 + H * 0.04, sy);
+  const exit = 1 - smoothstep(R.C1 + H * 0.15, R.C1 + H * 0.52, sy);
+  const lb = (enter * exit).toFixed(3);
+  letterboxes.forEach((el) => (el.style.transform = `scaleY(${lb})`));
+
+  closeupTag.style.opacity = (enter * exit).toFixed(3);
+
+  const dirs = stacked ? [0, 0, 0] : [-20, 20, -20];
+  callouts.forEach((el, i) => {
+    const startY = R.C0 - H * (0.34 - i * 0.07);
+    const t = smoothstep(startY, startY + H * 0.22, sy);
+    el.style.opacity = (t * exit).toFixed(3);
+    el.style.transform = stacked
+      ? `translate3d(0,${((1 - t) * 10).toFixed(1)}px,0)`
+      : `translate3d(${((1 - t) * dirs[i]).toFixed(1)}px,0,0)`;
+  });
+}
+
+function syncChapter(sy, H) {
+  const probe = sy + H * 0.45;
+  let active = 0;
+  for (let i = 0; i < chapterTops.length; i++) {
+    if (probe >= chapterTops[i]) active = i;
+  }
+  if (active === lastChapter) return;
+  lastChapter = active;
+  const sec = chapterEls[active];
+  if (!sec) return;
+  hudNum.textContent = sec.dataset.chapter;
+  hudName.textContent = sec.dataset.chapterName;
+  navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${sec.id}`));
 }
 
 function update(dt = 0.016) {
-  const sy = window.scrollY;
+  if (lenis) lenis.raf(performance.now());
+  const sy = lenis ? lenis.animatedScroll : window.scrollY;
   const W = innerWidth;
   const H = innerHeight;
   const st = evaluate(sy, H);
-  const bump = Math.sin(Math.PI * clamp(st.mix)); // physical wobble mid-swap
+  const bump = Math.sin(Math.PI * clamp(st.mix));
 
-  // --- horizontal track (desktop)
+  syncManifesto(sy, H);
+  syncCloseup(sy, H);
+  syncChapter(sy, H);
+
   if (!stacked) {
     const u = trackU(sy);
-    if (u !== lastTrackU) {
+    if (Math.abs(u - lastTrackU) > 0.0001) {
       lastTrackU = u;
-      const span = N; // panels after the intro
+      const span = N - 1;
       track.style.transform = `translate3d(${(-u * span * W).toFixed(1)}px,0,0)`;
       panelContents.forEach((c, i) => {
         const d = i - u * span;
-        c.style.opacity = clamp(1 - Math.abs(d) * 1.9).toFixed(3);
-        c.style.transform = `translate3d(${(d * W * 0.16).toFixed(1)}px,0,0)`;
+        c.style.opacity = clamp(1 - Math.abs(d) * 1.15).toFixed(3);
+        c.style.transform = `translate3d(${(d * W * 0.07).toFixed(1)}px,0,0)`;
       });
       if (!stripW) stripW = namesStrip.scrollWidth;
-      namesStrip.style.transform = `translate3d(${lerp(W * 0.28, W * 0.96 - stripW, u).toFixed(1)}px,-50%,0)`;
+      namesStrip.style.transform = `translate3d(${lerp(W * 0.22, W * 0.9 - stripW, u).toFixed(1)}px,-50%,0)`;
       flDotsEl.style.setProperty('--u', u.toFixed(4));
+    }
+    // Keep flavour dots 100% crisp throughout #flavours, fading softly only after unpinning into #detail
+    const dotsOp = Number((smoothstep(R.F0 - H * 0.2, R.F0, sy) * (1 - smoothstep(R.F1 + H * 0.08, R.F1 + H * 0.3, sy))).toFixed(3));
+    if (dotsOp !== lastDotsOp) {
+      lastDotsOp = dotsOp;
+      flDotsEl.style.opacity = dotsOp;
+      flDotsEl.style.pointerEvents = dotsOp > 0.1 ? '' : 'none';
     }
   }
 
-  // --- accent colour (only write :root when RGB actually changes)
   const m = clamp(st.mix);
   const rgb = LEMON.map((c, i) => Math.round(lerp(c, GUAVA[i], m)));
   const accStr = `${rgb[0]} ${rgb[1]} ${rgb[2]}`;
@@ -293,12 +409,11 @@ function update(dt = 0.016) {
     root.style.setProperty('--acc', accStr);
   }
 
-  // --- GPU-composited backdrop & progress updates (zero layout, zero :root churn)
   const heroV = Math.round(st.hero * 1000) / 1000;
   if (heroV !== lastHero) {
     lastHero = heroV;
     bdHero.style.opacity = heroV;
-    bdHero.style.transform = `translate3d(0,${((1 - heroV) * -22).toFixed(2)}vh,0) scale(${(0.92 + heroV * 0.08).toFixed(4)})`;
+    bdHero.style.transform = `translate3d(0,${((1 - heroV) * -18).toFixed(2)}vh,0) scale(${(0.93 + heroV * 0.07).toFixed(4)})`;
   }
   const namesV = Math.round(st.names * 1000) / 1000;
   if (namesV !== lastNames) {
@@ -311,21 +426,21 @@ function update(dt = 0.016) {
     progressEl.style.transform = `scaleX(${progV})`;
   }
 
-  const y = st.y + enter.y + bump * 0.04;
-  const s = st.s * enter.s * (1 - bump * 0.05);
+  const y = st.y + enter.y + bump * 0.03;
+  const s = st.s * enter.s * (1 - bump * 0.04);
   const zoomGlow = 1 / Math.max(0.6, st.zoom);
   const gx = (((st.x + 1) / 2) * W).toFixed(1);
   const gy = (((1 - y) / 2) * H).toFixed(1);
-  const gs = (1.15 * s * Math.min(zoomGlow, 1.6)).toFixed(3);
+  const gs = (1.1 * s * Math.min(zoomGlow, 1.5)).toFixed(3);
   const glowT = `translate3d(${gx}px,${gy}px,0) translate(-50%,-50%) scale(${gs})`;
   if (glowT !== lastGlow) {
     lastGlow = glowT;
     bdGlow.style.transform = glowT;
   }
+  bdGlow.style.opacity = stacked && st.showHero < 0.1 ? '0.2' : '1';
 
   if (!view) return;
-  // --- can
-  if (st.idle >= 0.999 && !reduced) idleA += dt * 0.42;
+  if (st.idle >= 0.999 && !reduced) idleA += dt * 0.38;
   const snap = Math.round(idleA / TAU) * TAU;
   const angle = snap + (idleA - snap) * st.idle + st.spin + enter.spin + kick.a;
 
@@ -343,16 +458,24 @@ function update(dt = 0.016) {
   const rig = view.rig;
   rig.position.set(st.x * halfW, y * halfH, 0);
   rig.scale.setScalar(s);
-  rig.rotation.set(st.rx, angle, st.rz + bump * 0.14);
+  rig.rotation.set(st.rx, angle, st.rz + bump * 0.12);
   const cam = view.camera;
   cam.position.set(0, st.camY, baseD * st.zoom);
   cam.lookAt(0, st.camY, 0);
-  // skip drawing when the can is entirely off-screen
-  view.enabled = Math.abs(y) - s * 0.8 < 1.1 && Math.abs(st.x) - s * 0.4 < 1.2;
+  view.enabled = st.showHero > 0.05 && Math.abs(y) - s * 0.8 < 1.1 && Math.abs(st.x) - s * 0.4 < 1.2;
 }
 
-if (stage.ok) stage.onFrame(update);
-else gsap.ticker.add(() => update());
+if (stage.ok) {
+  stage.onFrame(update);
+} else {
+  let prev = performance.now();
+  const loop = (now) => {
+    update(Math.min((now - prev) / 1000, 0.05));
+    prev = now;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
 
 // ---------------------------------------------------------------- intro + hero entrance
 const intro = $('.intro');
@@ -362,34 +485,32 @@ function heroIn(fast) {
   heroDone = true;
   root.classList.add('ready');
   if (reduced) return;
-  enter.y = -1.3;
-  // the can rises in once its label + shaders are ready (Stage hides it until then)
+  enter.y = -1.2;
   (stage.ok ? stage.ready(4500) : Promise.resolve()).then(() =>
-    gsap.fromTo(enter, { y: -1.3, s: 0.86, spin: -2.6 }, { y: 0, s: 1, spin: 0, duration: fast ? 1.8 : 2.4, ease: 'expo.out' })
+    gsap.fromTo(enter, { y: -1.2, s: 0.88, spin: -2.2 }, { y: 0, s: 1, spin: 0, duration: fast ? 1.5 : 2.0, ease: 'expo.out' })
   );
-  gsap.from('.bd-word span', { yPercent: 105, duration: 1.5, ease: 'expo.out', stagger: 0.12 });
-  gsap.from('.nav, .hero-meta, .scroll-cue', { autoAlpha: 0, duration: 1.2, ease: 'power2.out', stagger: 0.06, delay: 0.5 });
+  gsap.from('.bd-word span', { yPercent: 105, duration: 1.3, ease: 'expo.out', stagger: 0.1 });
+  gsap.from('.nav, .hero-meta, .scroll-cue', { autoAlpha: 0, duration: 1.0, ease: 'power2.out', stagger: 0.05, delay: 0.35 });
 }
 function endIntro() {
   root.classList.remove('intro-on');
   intro.remove();
-  gsap.ticker.lagSmoothing(0);
   lenis?.start();
 }
 if (root.classList.contains('intro-on')) {
   sessionStorage.setItem('misfit-intro', '1');
   lenis?.stop();
-  enter.y = -1.3;
+  enter.y = -1.2;
   const paths = $$('.intro-logo path');
   const tl = gsap.timeline({ onComplete: endIntro });
   let canReady = !stage.ok;
-  tl.fromTo(paths, { strokeDashoffset: (i, el) => el.style.getPropertyValue('--len') }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', stagger: 0.14 })
-    .to('.intro-logo', { '--glow': 1, duration: 0.4 }, '-=0.3')
-    .call(() => !canReady && tl.pause()) // hold on the logo until the can is ready to be revealed
-    .to('.intro-hint', { autoAlpha: 0, duration: 0.3 })
-    .to('.intro-logo', { scale: 9, autoAlpha: 0, duration: 1.1, ease: 'expo.in' }, '+=0.1')
-    .to(intro, { autoAlpha: 0, duration: 0.7, ease: 'power1.inOut' }, '-=0.45')
-    .add(() => heroIn(false), '-=0.75');
+  tl.fromTo(paths, { strokeDashoffset: (i, el) => el.style.getPropertyValue('--len') }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', stagger: 0.12 })
+    .to('.intro-logo', { '--glow': 1, duration: 0.35 }, '-=0.25')
+    .call(() => !canReady && tl.pause())
+    .to('.intro-hint', { autoAlpha: 0, duration: 0.25 })
+    .to('.intro-logo', { scale: 8, autoAlpha: 0, duration: 0.9, ease: 'expo.in' }, '+=0.08')
+    .to(intro, { autoAlpha: 0, duration: 0.55, ease: 'power1.inOut' }, '-=0.4')
+    .add(() => heroIn(false), '-=0.65');
   if (stage.ok)
     stage.ready(4500).then(() => {
       canReady = true;
@@ -398,7 +519,7 @@ if (root.classList.contains('intro-on')) {
   const skip = () => {
     if (!intro.isConnected) return;
     tl.kill();
-    gsap.to(intro, { autoAlpha: 0, duration: 0.4, onComplete: endIntro });
+    gsap.to(intro, { autoAlpha: 0, duration: 0.35, onComplete: endIntro });
     heroIn(true);
   };
   intro.addEventListener('click', skip);
@@ -408,59 +529,12 @@ if (root.classList.contains('intro-on')) {
   heroIn(true);
 }
 
-// ---------------------------------------------------------------- scroll-driven DOM
-let split;
-function buildScrollFx() {
-  // manifesto: words light up as you scroll
-  split = new SplitText('[data-manifesto]', { type: 'words', wordsClass: 'mw' });
-  split.words[split.words.length - 1]?.classList.add('mw--accent');
-  if (!reduced) {
-    gsap.fromTo(
-      split.words,
-      { opacity: 0.1, yPercent: 30 },
-      {
-        opacity: 1, yPercent: 0, stagger: 0.14, ease: 'power1.out',
-        scrollTrigger: { trigger: '#manifesto', start: 'top 55%', end: 'bottom bottom-=38%', scrub: true },
-      }
-    );
-    gsap.fromTo('.manifesto-sub, .manifesto .chapter-tag', { opacity: 0, y: 30 }, {
-      opacity: 1, y: 0, stagger: 0.1,
-      scrollTrigger: { trigger: '#manifesto', start: 'top 20%', end: 'top top', scrub: true },
-    });
-  }
-  // close-up: letterbox + callouts
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '#detail', start: 'top top', end: 'bottom bottom', scrub: true } });
-  tl.fromTo('.letterbox', { scaleY: 0 }, { scaleY: 1, duration: 0.14, ease: 'power2.out' }, 0)
-    .fromTo('.closeup-tag', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.1)
-    .fromTo('.callout--1', { autoAlpha: 0, x: -50 }, { autoAlpha: 1, x: 0, duration: 0.08 }, 0.26)
-    .fromTo('.callout--2', { autoAlpha: 0, x: 50 }, { autoAlpha: 1, x: 0, duration: 0.08 }, 0.37)
-    .fromTo('.callout--3', { autoAlpha: 0, x: -50 }, { autoAlpha: 1, x: 0, duration: 0.08 }, 0.48)
-    .to('.callout, .closeup-tag', { autoAlpha: 0, duration: 0.06 }, 0.7)
-    .to('.letterbox', { scaleY: 0, duration: 0.12, ease: 'power2.in' }, 0.88)
-    .set({}, {}, 1);
-
-  // chapter HUD + active nav link
-  const hudNum = $('[data-hud-num]');
-  const hudName = $('[data-hud-name]');
-  $$('[data-chapter]').forEach((sec) => {
-    ScrollTrigger.create({
-      trigger: sec, start: 'top center', end: 'bottom center',
-      onToggle: (self) => {
-        if (!self.isActive) return;
-        hudNum.textContent = sec.dataset.chapter;
-        hudName.textContent = sec.dataset.chapterName;
-        $$('.nav-links a').forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${sec.id}`));
-      },
-    });
-  });
-}
-
-// generic reveal
+// ---------------------------------------------------------------- fast reveal for About/Contact/Footer
 const io = new IntersectionObserver(
   (entries) => entries.forEach((en) => en.isIntersecting && (en.target.classList.add('in'), io.unobserve(en.target))),
-  { threshold: 0.15 }
+  { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }
 );
-$$('.about-copy > *, .contact-head > *, .contact-form, .footer-mark, .fl-panel--stack-reveal').forEach((el) => {
+$$('.about-copy > *, .contact-head > *, .contact-form, .footer-mark').forEach((el) => {
   el.classList.add('rv');
   io.observe(el);
 });
@@ -472,15 +546,16 @@ function targetY(hash) {
   const fIdx = FLAVOURS.findIndex((f) => `#${f.id}` === hash);
   if (fIdx >= 0) {
     if (!stacked) {
-      const p = fIdx === 0 ? (HOLD.b + HOLD.c) / 2 : (HOLD.d + 1) / 2;
+      const p = fIdx === 0 ? FL_START * 0.5 : (FL_END + 1) / 2;
       return R.F0 + (R.F1 - R.F0) * p;
     }
-    return docTop(el) - 40;
+    return docTop(el) - 70;
   }
-  if (hash === '#manifesto') return R.M1 - innerHeight * 0.1;
-  if (hash === '#flavours') return stacked ? docTop(el) : R.F0;
-  if (hash === '#about') return R.A0 + innerHeight * 0.05;
-  return docTop(el);
+  if (hash === '#manifesto') return R.M0 + (R.M1 - R.M0) * 0.45;
+  if (hash === '#flavours') return stacked ? docTop(el) - 70 : R.F0 + (R.F1 - R.F0) * (FL_START * 0.5);
+  if (hash === '#detail') return R.C0 + (R.C1 - R.C0) * 0.45;
+  if (hash === '#about') return stacked ? docTop(el) : R.A0 + innerHeight * 0.04;
+  return docTop(el) - 76;
 }
 const menu = $('#menu');
 const menuBtn = $('.nav-menu');
@@ -488,30 +563,29 @@ const setMenu = (open) => {
   menu.hidden = !open;
   root.classList.toggle('menu-open', open);
   menuBtn.setAttribute('aria-expanded', String(open));
-  if (open) lenis?.stop();
-  else lenis?.start();
+  if (lenis) open ? lenis.stop() : lenis.start();
 };
 menuBtn.addEventListener('click', () => setMenu(menu.hidden));
 document.addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hidden && (setMenu(false), menuBtn.focus()));
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]');
+  const a = e.target.closest('a[href^="#"], [data-jump]');
   if (!a) return;
-  const hash = a.getAttribute('href');
+  const hash = a.dataset.jump || a.getAttribute('href');
   e.preventDefault();
   if (!menu.hidden) setMenu(false);
-  scrollToY(targetY(hash), { duration: 2 });
+  scrollToY(targetY(hash), { duration: 1.2 });
   history.replaceState(null, '', hash === '#home' ? location.pathname : hash);
 });
 
-// keyboard users tabbing into an off-screen flavour panel: bring that panel on stage
+// keyboard users tabbing into an off-screen flavour panel: bring it on stage
 track.addEventListener('focusin', (e) => {
   if (stacked) return;
   $('.fl-sticky').scrollLeft = 0;
   const panel = e.target.closest('.fl-panel');
   const i = panels.indexOf(panel);
-  const p = i <= 0 ? HOLD.a / 2 : i === 1 ? (HOLD.b + HOLD.c) / 2 : (HOLD.d + 1) / 2;
+  const p = i <= 0 ? FL_START * 0.5 : (FL_END + 1) / 2;
   const y = R.F0 + (R.F1 - R.F0) * p;
-  if (Math.abs(window.scrollY - y) > 4) scrollToY(y, { immediate: reduced, duration: 0.9 });
+  if (Math.abs(window.scrollY - y) > 4) scrollToY(y, { immediate: reduced, duration: 0.7 });
 });
 
 // ---------------------------------------------------------------- cart
@@ -536,12 +610,15 @@ track.addEventListener('click', (e) => {
       void el.offsetWidth;
       el.classList.add('bump');
     });
-    if (!reduced) gsap.to(kick, { a: kick.a + TAU, duration: 1.4, ease: 'power3.out' });
+    if (!reduced) {
+      gsap.to(kick, { a: kick.a + TAU, duration: 1.2, ease: 'power3.out' });
+      inlineViews.forEach((v) => v.can.flavour === f.id && v.rig.kick(14));
+    }
     setTimeout(() => {
       add.classList.remove('added');
       add.firstElementChild.textContent = 'Add to cart';
       out.textContent = '1';
-    }, 1700);
+    }, 1600);
   }
 });
 
@@ -566,25 +643,23 @@ const ui = mountCartUI({ base: BASE });
 toast = ui.toast;
 mountVariantSwitcher('cinematic', BASE);
 
-// ---------------------------------------------------------------- boot
-ScrollTrigger.addEventListener('refresh', () => {
+// ---------------------------------------------------------------- boot & resize
+function refresh() {
   stripW = 0;
   lastTrackU = -1;
+  lastDotsOp = -1;
   if (stacked) {
     track.style.transform = '';
     panelContents.forEach((c) => ((c.style.opacity = ''), (c.style.transform = '')));
   }
   measure();
-  refreshMaxScroll();
-});
-measure();
-refreshMaxScroll();
-stackedMQ.addEventListener('change', () => ScrollTrigger.refresh());
+  update(0);
+}
+refresh();
+window.addEventListener('resize', refresh);
+stackedMQ.addEventListener('change', refresh);
 document.fonts.ready.then(() => {
-  buildScrollFx();
-  ScrollTrigger.refresh();
+  refresh();
   if (location.hash.length > 1) requestAnimationFrame(() => scrollToY(targetY(location.hash), { immediate: true }));
 });
-// re-measure once the first (slow) shader compile has happened and layout has settled
-view?.can.ready?.then(() => setTimeout(() => ScrollTrigger.refresh(), 300));
-window.addEventListener('load', () => ScrollTrigger.refresh());
+window.addEventListener('load', refresh);
