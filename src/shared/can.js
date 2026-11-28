@@ -195,7 +195,12 @@ export class CanRig extends THREE.Group {
   bindDrag(el) {
     let lastX = 0;
     let lastT = 0;
+    el.querySelectorAll('img').forEach((img) => {
+      img.draggable = false;
+      img.style.pointerEvents = 'none';
+    });
     const down = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       this.dragging = true;
       lastX = e.clientX;
       lastT = performance.now();
@@ -219,16 +224,20 @@ export class CanRig extends THREE.Group {
       this.dragging = false;
       el.classList.remove('is-dragging');
     };
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+    el.addEventListener('mousedown', (e) => e.preventDefault());
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
     el.addEventListener('pointerenter', () => (this.hoverTarget = 1));
     el.addEventListener('pointerleave', () => {
       this.hoverTarget = 0;
       this.pointer.set(0, 0);
     });
     el.style.touchAction = 'pan-y';
+    el.style.userSelect = 'none';
     return this;
   }
   /** Give it a flick (e.g. on hover or flavour change). */

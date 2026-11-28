@@ -17,10 +17,10 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = prefersReducedMotion();
 const icon = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
-// Per-flavour hero palette: background, giant-word fill, contrasting sticker colour.
+// Per-flavour hero palette: refined background, tone-on-tone word tint, contrasting badge.
 const THEME = {
-  lemon: { bg: '#f5d90a', pop: '#ffffff', alt: '#ff3d7f' },
-  guava: { bg: '#ff3d7f', pop: '#9fdc4c', alt: '#f5d90a' },
+  lemon: { bg: '#f2de5c', pop: '#fffbe6', alt: '#ea638c' },
+  guava: { bg: '#ea638c', pop: '#fff0f5', alt: '#f2de5c' },
 };
 const AUTOPLAY = 5; // seconds per flavour
 
@@ -117,17 +117,28 @@ $$('a[data-nav]').forEach((a) =>
 // highlight the section in view
 {
   const links = $$('.nav-links a');
-  const map = { top: '#top', manifesto: '#manifesto', shop: '#shop', about: '#about', contact: '#contact' };
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const id = en.target.dataset.hero !== undefined ? 'top' : en.target.id;
-        links.forEach((l) => l.setAttribute('aria-current', String(l.getAttribute('href') === map[id])));
-      }),
-    { rootMargin: '-45% 0px -50% 0px' }
-  );
-  [$('[data-hero]'), $('#manifesto'), $('#shop'), $('#about'), $('#contact')].forEach((s) => io.observe(s));
+  const sections = [
+    ['#top', $('[data-hero]')],
+    ['#manifesto', $('#manifesto')],
+    ['#shop', $('#shop')],
+    ['#about', $('#about')],
+    ['#contact', $('#contact')],
+  ];
+  const syncNav = () => {
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+    let active = '#top';
+    if (atBottom) {
+      active = '#contact';
+    } else {
+      const cut = window.innerHeight * 0.42;
+      for (const [href, el] of sections) {
+        if (el.getBoundingClientRect().top <= cut) active = href;
+      }
+    }
+    links.forEach((l) => l.setAttribute('aria-current', String(l.getAttribute('href') === active)));
+  };
+  window.addEventListener('scroll', syncNav, { passive: true });
+  syncNav();
 }
 
 // ------------------------------------------------------------------ cart helpers
@@ -414,7 +425,7 @@ if (!reduced) {
 // ================================================================== MANIFESTO
 {
   const lines = $$('.mf-line');
-  const colours = ['#f5d90a', '#ff3d7f', '#9fdc4c', '#fff4d6', '#fff4d6'];
+  const colours = ['#f2de5c', '#ea638c', '#a8d96c', '#f7f4ec', '#f7f4ec'];
   if (reduced) {
     $('.manifesto').classList.add('mf-static');
   } else {
@@ -452,11 +463,9 @@ cardsEl.innerHTML = FLAVOURS.map(
   <article class="card" id="${f.id}" style="--c:${f.accent}" aria-labelledby="card-${f.id}">
     <div class="card-stage">
       <span class="card-ghost" aria-hidden="true">${f.short.toUpperCase()}</span>
-      <div class="price-burst" aria-hidden="true">
-        <svg viewBox="0 0 40 40"><use href="#i-star"/></svg><span>${formatPrice(f.price)}</span>
-      </div>
+      <div class="price-pill" aria-hidden="true">${formatPrice(f.price)}</div>
       <div class="card-view" data-card-can="${f.id}" role="img" aria-label="${f.name} can, drag to spin">
-        <img class="can-fallback" src="${BASE}${f.image}" alt="" loading="lazy" />
+        <img class="can-fallback" src="${BASE}${f.image}" alt="" loading="lazy" draggable="false" />
       </div>
       <span class="card-hint" aria-hidden="true">Drag to spin</span>
     </div>
@@ -515,10 +524,10 @@ if (!reduced) {
     scale: 0, rotate: -40, duration: 0.8, ease: 'back.out(2.5)',
     scrollTrigger: { trigger: '.shop-head', start: 'top 80%', once: true },
   });
-  $$('.card').forEach((card, i) =>
+  $$('.card').forEach((card) =>
     gsap.from(card, {
-      y: 90, rotate: i ? 3 : -3, duration: 1, ease: 'expo.out',
-      scrollTrigger: { trigger: card, start: 'top 92%', once: true },
+      y: 50, opacity: 0, duration: 0.9, ease: 'expo.out',
+      scrollTrigger: { trigger: card, start: 'top 90%', once: true },
     })
   );
   gsap.fromTo('.about-logo', { rotate: -14 }, { rotate: 14, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });

@@ -56,7 +56,7 @@ track.innerHTML = FLAVOURS.map(
     <div class="slide-stage">
       <div class="slide-glow"></div>
       <div class="can-view" data-can="${f.id}" aria-label="${f.name} can, drag to spin">
-        <img class="can-fallback" src="${BASE}${f.image}" alt="${f.name} can" />
+        <img class="can-fallback" src="${BASE}${f.image}" alt="${f.name} can" draggable="false" />
       </div>
       <p class="slide-name">${f.name}</p>
       <p class="slide-hint">Drag to spin</p>

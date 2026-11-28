@@ -162,7 +162,10 @@ button { font: inherit; }
   outline-offset: -10px;
 }
 .can-view.is-dragging { cursor: grabbing; }
-.can-fallback { position: absolute; inset: 0; margin: auto; height: 90%; width: auto; object-fit: contain; }
+.can-fallback {
+  position: absolute; inset: 0; margin: auto; height: 90%; width: auto; object-fit: contain;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
 .webgl .can-fallback { opacity: 0; transition: opacity 0.4s; }
 html:not(.webgl) .slide-hint { display: none; }
 .can-view::after {

@@ -13,7 +13,7 @@ export function mountCartUI({ base = '' } = {}) {
       <header class="cart-head"><h2>Your cart</h2><button class="cart-x" data-cart-close aria-label="Close cart">×</button></header>
       <div class="cart-body"></div>
       <footer class="cart-foot">
-        <div class="cart-sub"><span>Subtotal</span><strong data-cart-subtotal>$0.00</strong></div>
+        <div class="cart-sub"><span>Subtotal</span><strong data-cart-subtotal>₹0</strong></div>
         <p class="cart-note">Shipping & taxes calculated at checkout.</p>
         <button class="cart-checkout" data-checkout>Checkout</button>
       </footer>

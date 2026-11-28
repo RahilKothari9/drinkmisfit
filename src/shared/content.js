@@ -5,7 +5,7 @@ export const BRAND = {
   name: 'Drink Misfit',
   tagline: 'Never fit the mould.', // DRAFT
   email: 'hello@drinkmisfit.com', // PLACEHOLDER: confirm real inbox
-  currency: 'USD',
+  currency: 'INR',
 };
 
 export const FLAVOURS = [
@@ -15,7 +15,7 @@ export const FLAVOURS = [
     name: 'Classic Lemonade',
     short: 'Lemon',
     lines: ['CLASSIC', 'LEMONADE'],
-    price: 3.5,
+    price: 120,
     accent: '#f5d90a',
     accentDeep: '#b88a00',
     glow: 'rgba(245, 217, 10, 0.32)',
@@ -37,7 +37,7 @@ export const FLAVOURS = [
     name: 'Spicy Guava',
     short: 'Guava',
     lines: ['SPICY GUAVA', 'LEMONADE'],
-    price: 3.5,
+    price: 120,
     accent: '#ff3d7f',
     accentDeep: '#9fdc4c',
     glow: 'rgba(255, 61, 127, 0.30)',
@@ -71,6 +71,10 @@ export const CONTACT = {
 };
 
 export const formatPrice = (n) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: BRAND.currency }).format(n);
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: BRAND.currency,
+    maximumFractionDigits: Number.isInteger(n) ? 0 : 2,
+  }).format(n);
 
 export const flavourById = (id) => FLAVOURS.find((f) => f.id === id);
