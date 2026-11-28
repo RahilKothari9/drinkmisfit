@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drink Misfit · Never fit the mould</title>
+    <meta name="description" content="Drink Misfit: zero sugar lemonade for people who never fit the mould. Classic Lemonade and Spicy Guava." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="Drink Misfit" />
+    <meta property="og:description" content="Zero sugar lemonade for people who never fit the mould." />
+    <meta property="og:image" content="../img/can-lemon-hero.webp" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          if (!sessionStorage.getItem('misfit-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-on');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="cin">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="intro" aria-hidden="true">
+      <div class="intro-logo" data-logo="intro"></div>
+      <p class="intro-hint">Click to skip</p>
+    </div>
+
+    <!-- Fixed backdrop: everything that sits BEHIND the 3D can -->
+    <div class="backdrop" aria-hidden="true">
+      <div class="bd-glow"></div>
+      <div class="bd-hero">
+        <p class="bd-word bd-word--a"><span>DRINK</span></p>
+        <p class="bd-word bd-word--b"><span>MISF<i>i</i>T</span></p>
+      </div>
+      <div class="bd-names" data-names></div>
+      <div class="bd-vignette"></div>
+    </div>
+    <div class="can-stage" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"></div>
+
+    <header class="nav">
+      <a class="nav-logo" href="#home" aria-label="Drink Misfit, back to top" data-logo="nav"></a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#manifesto">Story</a>
+        <a href="#flavours">Flavours</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-right">
+        <button class="nav-cart" data-cart-open aria-label="Open cart">
+          <span>Cart</span><span class="nav-cart-count" data-cart-count>0</span>
+        </button>
+        <button class="nav-menu" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+      </div>
+    </header>
+
+    <div class="menu" id="menu" hidden>
+      <nav aria-label="Mobile">
+        <a href="#manifesto">Story</a>
+        <a href="#lemon">Classic Lemonade</a>
+        <a href="#guava">Spicy Guava</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+
+    <main id="main">
+      <!-- 01 HERO -->
+      <section class="hero" id="home" data-chapter="01" data-chapter-name="Drink Misfit">
+        <h1 class="sr-only">Drink Misfit: zero sugar lemonade</h1>
+        <img class="fallback hero-fallback" src="../img/can-lemon.webp" alt="Classic Lemonade can" width="400" height="940" />
+        <p class="hero-meta hero-meta--l"><span>Zero sugar lemonade</span><span>330 ml · Real fruit</span></p>
+        <p class="hero-meta hero-meta--r"><span>01 Classic Lemonade</span><span>02 Spicy Guava</span></p>
+        <a class="scroll-cue" href="#manifesto"><span>Scroll</span><i aria-hidden="true"></i></a>
+      </section>
+
+      <!-- 02 MANIFESTO -->
+      <section class="manifesto" id="manifesto" data-chapter="02" data-chapter-name="Manifesto">
+        <div class="manifesto-sticky">
+          <div class="manifesto-copy">
+            <p class="chapter-tag">02 / Manifesto</p>
+            <h2 class="manifesto-title" data-manifesto>Never fit the mould.</h2>
+            <p class="manifesto-sub" data-manifesto-sub></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 FLAVOURS: pinned horizontal track on desktop, stacked on mobile -->
+      <section class="flavours" id="flavours" aria-label="Flavours" data-chapter="03" data-chapter-name="Flavours">
+        <div class="fl-sticky">
+          <div class="fl-track" data-track>
+            <article class="fl-panel fl-panel--intro">
+              <div class="fl-slot" aria-hidden="true"></div>
+              <div class="fl-content">
+                <p class="chapter-tag">03 / Flavours</p>
+                <h2 class="fl-intro-title">Two cans.<br /><em>One attitude.</em></h2>
+                <ol class="fl-index" data-fl-index></ol>
+                <p class="fl-hint"><span>Keep scrolling</span><i aria-hidden="true"></i></p>
+              </div>
+            </article>
+          </div>
+          <div class="fl-dots" data-fl-dots aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- 04 CLOSE-UP -->
+      <section class="closeup" id="detail" aria-label="The details" data-chapter="04" data-chapter-name="Detail">
+        <div class="closeup-sticky">
+          <div class="letterbox letterbox--t" aria-hidden="true"></div>
+          <div class="letterbox letterbox--b" aria-hidden="true"></div>
+          <img class="fallback closeup-fallback" src="../img/can-lemon-hero.webp" alt="" loading="lazy" />
+          <p class="chapter-tag closeup-tag">04 / Up close</p>
+          <ul class="callouts">
+            <li class="callout callout--1"><strong>330 ml</strong><span>Slim can, served ice cold</span></li>
+            <li class="callout callout--2"><strong>Zero sugar</strong><span>Not a single gram</span></li>
+            <li class="callout callout--3"><strong>Real fruit</strong><span>No shortcuts</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 05 ABOUT -->
+      <section class="about" id="about" data-chapter="05" data-chapter-name="About us">
+        <div class="about-grid">
+          <div class="about-slot" aria-hidden="true">
+            <img class="fallback" src="../img/can-lemon.webp" alt="" loading="lazy" width="400" height="940" />
+          </div>
+          <div class="about-copy">
+            <p class="chapter-tag">05 / <span data-about-title></span></p>
+            <p class="about-lead" data-about-lead></p>
+            <div class="about-body" data-about-body></div>
+            <p class="about-sign"><span data-logo="sign"></span>Never fit the mould.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 CONTACT -->
+      <section class="contact" id="contact" data-chapter="06" data-chapter-name="Contact">
+        <div class="contact-inner">
+          <div class="contact-head">
+            <p class="chapter-tag">06 / Get in touch</p>
+            <h2 class="contact-title" data-contact-title></h2>
+            <p class="contact-lead" data-contact-lead></p>
+            <a class="contact-mail" data-email-link></a>
+          </div>
+          <form class="contact-form" data-contact-form novalidate>
+            <label><span>Name</span><input name="name" autocomplete="name" required /></label>
+            <label><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+            <label class="full"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+            <button class="btn" type="submit"><span>Send message</span><i aria-hidden="true">→</i></button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer-mark" aria-hidden="true">DRINK MISF<i>i</i>T</p>
+      <div class="footer-row">
+        <div class="footer-logo" data-logo="footer"></div>
+        <p>© <span data-year></span> Drink Misfit. Never fit the mould.</p>
+        <a data-email-link></a>
+      </div>
+    </footer>
+
+    <div class="chapter-hud" aria-hidden="true"><span data-hud-num>01</span><i></i><span data-hud-name>Drink Misfit</span></div>
+
+    <script type="module" src="/src/cinematic/main.js"></script>
+  </body>
+</html>

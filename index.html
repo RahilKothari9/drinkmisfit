@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drink Misfit · Zero Sugar Lemonade</title>
+    <meta name="description" content="Drink Misfit: zero sugar lemonade for people who never fit the mould. Classic Lemonade and Spicy Guava." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="Drink Misfit" />
+    <meta property="og:description" content="Zero sugar lemonade for people who never fit the mould." />
+    <meta property="og:image" content="img/can-lemon-hero.webp" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="classic">
+    <div class="intro" aria-hidden="true"><div class="intro-logo" data-logo="intro"></div></div>
+
+    <header class="nav" data-nav>
+      <a class="nav-logo" href="#home" aria-label="Drink Misfit home" data-logo="nav"></a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#home">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#lemon">Lemon</a>
+        <a href="#guava">Guava</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="nav-cart" data-cart-open aria-label="Open cart">
+        <span>Cart</span><span class="nav-cart-count" data-cart-count>0</span>
+      </button>
+      <button class="nav-burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </header>
+
+    <main>
+      <section class="hero" id="home" aria-label="Drink Misfit">
+        <figure class="hero-can hero-can--lemon">
+          <div class="can-view" data-can="lemon" data-goto="lemon" role="button" tabindex="0" aria-label="Classic Lemonade: drag to spin, click to view">
+            <img class="can-fallback" src="img/can-lemon.webp" alt="Classic Lemonade can" />
+          </div>
+          <figcaption>Classic Lemonade</figcaption>
+        </figure>
+
+        <div class="hero-mark">
+          <div class="hero-mark-logo" data-logo="hero"></div>
+          <h1 class="wordmark"><span>DRINK</span><span>MISF<i>i</i>T</span></h1>
+        </div>
+
+        <figure class="hero-can hero-can--guava">
+          <div class="can-view" data-can="guava" data-goto="guava" role="button" tabindex="0" aria-label="Spicy Guava: drag to spin, click to view">
+            <img class="can-fallback" src="img/can-guava.webp" alt="Spicy Guava can" />
+          </div>
+          <figcaption>Spicy Guava</figcaption>
+        </figure>
+
+        <p class="hero-hint"><span>Drag a can to spin</span><span aria-hidden="true">·</span><span>Click to explore</span></p>
+      </section>
+
+      <section class="flavours" id="flavours" aria-roledescription="carousel" aria-label="Flavours">
+        <span class="anchor" id="lemon"></span><span class="anchor" id="guava"></span>
+        <div class="carousel" data-carousel>
+          <div class="carousel-track" data-track></div>
+        </div>
+        <div class="carousel-ui">
+          <button class="carousel-arrow" data-prev aria-label="Previous flavour">←</button>
+          <div class="carousel-dots" data-dots role="tablist"></div>
+          <button class="carousel-arrow" data-next aria-label="Next flavour">→</button>
+        </div>
+      </section>
+
+      <section class="about" id="about">
+        <div class="about-inner reveal">
+          <p class="eyebrow">Our story</p>
+          <h2 class="section-title" data-about-title></h2>
+          <p class="about-lead" data-about-lead></p>
+          <div class="about-body" data-about-body></div>
+        </div>
+        <p class="about-outline" aria-hidden="true">NEVER FIT THE MOULD · NEVER FIT THE MOULD · </p>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="contact-inner reveal">
+          <p class="eyebrow">Get in touch</p>
+          <h2 class="section-title" data-contact-title></h2>
+          <p class="contact-lead" data-contact-lead></p>
+          <form class="contact-form" data-contact-form novalidate>
+            <label><span>Name</span><input name="name" autocomplete="name" required /></label>
+            <label><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+            <label class="full"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+            <button class="btn-outline" type="submit">Send message</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-logo" data-logo="footer"></div>
+      <p>© <span data-year></span> Drink Misfit. Never fit the mould.</p>
+      <a data-email-link></a>
+    </footer>
+
+    <script type="module" src="/src/classic/main.js"></script>
+  </body>
+</html>

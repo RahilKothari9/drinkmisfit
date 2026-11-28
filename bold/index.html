@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drink Misfit · Zero Sugar. All Attitude.</title>
+    <meta name="description" content="Drink Misfit: zero sugar lemonade that never fits the mould. Classic Lemonade and Spicy Guava." />
+    <meta name="theme-color" content="#f5d90a" />
+    <meta property="og:title" content="Drink Misfit" />
+    <meta property="og:description" content="Zero sugar. All attitude. Lemonade that never fits the mould." />
+    <meta property="og:image" content="../img/can-lemon-hero.webp" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="bold">
+    <a class="skip" href="#shop">Skip to the shop</a>
+
+    <!-- reusable icons -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-star" viewBox="0 0 40 40"><path d="M20 2 L24 14 L37 10 L28 20 L37 30 L24 26 L20 38 L16 26 L3 30 L12 20 L3 10 L16 14 Z" fill="currentColor"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2zM9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-spin" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+    </svg>
+
+    <header class="nav">
+      <a class="nav-brand" href="#top" aria-label="Drink Misfit, back to top">
+        <span class="nav-logo" data-logo="nav"></span>
+        <span class="nav-word" aria-hidden="true">DRINK MISF<i>i</i>T</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#top" data-nav>Flavours</a>
+        <a href="#manifesto" data-nav>Manifesto</a>
+        <a href="#shop" data-nav>Shop</a>
+        <a href="#about" data-nav>About</a>
+        <a href="#contact" data-nav>Contact</a>
+      </nav>
+      <button class="nav-cart" type="button" data-cart-open aria-label="Open cart">
+        <svg aria-hidden="true"><use href="#i-bag"/></svg><span class="nav-cart-label">Cart</span><span class="nav-cart-count" data-cart-count>0</span>
+      </button>
+      <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </header>
+
+    <div class="menu" id="menu" hidden>
+      <nav aria-label="Mobile">
+        <a href="#top" data-nav>Flavours</a>
+        <a href="#manifesto" data-nav>Manifesto</a>
+        <a href="#shop" data-nav>Shop</a>
+        <a href="#about" data-nav>About</a>
+        <a href="#contact" data-nav>Contact</a>
+      </nav>
+      <p class="menu-foot">Zero sugar. All attitude.</p>
+    </div>
+
+    <main id="top">
+      <!-- ============ HERO SLIDER ============ -->
+      <section class="hero" data-hero aria-roledescription="carousel" aria-label="Flavours">
+        <div class="hero-bg" data-hero-bg aria-hidden="true"></div>
+        <div class="hero-flood" data-hero-flood aria-hidden="true"></div>
+        <div class="hero-words" data-hero-words aria-hidden="true"></div>
+
+        <div class="hero-can" data-hero-can aria-label="3D can. Drag to spin." role="img">
+          <img class="can-fallback" data-hero-fallback src="../img/can-lemon.webp" alt="" />
+        </div>
+
+        <h1 class="hero-title">
+          <span class="ht-line">Zero sugar.</span>
+          <span class="ht-line ht-line--box">All attitude.</span>
+          <span class="sr-only">Drink Misfit zero sugar lemonade.</span>
+        </h1>
+
+        <div class="sticker sticker--badge" data-badge aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="badge-ring">
+            <defs><path id="badge-path" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+            <text><textPath href="#badge-path" textLength="462">ZERO SUGAR • REAL FRUIT • ZERO SUGAR • REAL FRUIT •</textPath></text>
+          </svg>
+          <span class="badge-core"><b>0g</b><small>sugar</small></span>
+        </div>
+
+        <p class="hero-hint" aria-hidden="true"><svg><use href="#i-spin"/></svg>Drag the can</p>
+
+        <div class="hero-info" data-hero-info aria-live="off">
+          <div class="hero-info-text" data-hero-text></div>
+          <div class="hero-cta">
+            <button class="btn btn--ink" type="button" data-hero-add>Add to cart <span data-hero-price></span></button>
+            <a class="btn btn--paper" href="#shop" data-nav>Taste notes</a>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <button class="ctl" type="button" data-prev aria-label="Previous flavour"><svg class="flip"><use href="#i-arrow"/></svg></button>
+          <div class="dots" data-dots role="group" aria-label="Choose flavour"></div>
+          <button class="ctl" type="button" data-next aria-label="Next flavour"><svg><use href="#i-arrow"/></svg></button>
+          <button class="ctl ctl--sm" type="button" data-toggle aria-label="Pause autoplay"><svg data-toggle-icon><use href="#i-pause"/></svg></button>
+        </div>
+      </section>
+
+      <!-- ============ TICKERS ============ -->
+      <div class="tickers" aria-hidden="true">
+        <div class="ticker ticker--a"><div class="ticker-track" data-ticker="-1"></div></div>
+        <div class="ticker ticker--b"><div class="ticker-track" data-ticker="1"></div></div>
+      </div>
+
+      <!-- ============ MANIFESTO ============ -->
+      <section class="manifesto" id="manifesto" aria-labelledby="manifesto-h">
+        <h2 class="sr-only" id="manifesto-h">Manifesto</h2>
+        <div class="mf-lines" data-manifesto>
+          <p class="mf-line" style="--c: var(--lemon)">Zero sugar.</p>
+          <p class="mf-line" style="--c: var(--guava)">Real fruit.</p>
+          <p class="mf-line" style="--c: var(--lime)">All attitude.</p>
+          <p class="mf-line mf-line--small" style="--c: var(--paper)">Never fit</p>
+          <p class="mf-line mf-line--small" style="--c: var(--paper)">the mould.</p>
+        </div>
+        <div class="mf-foot">
+          <p class="mf-note">Lemonade with the sugar ripped out and the volume turned all the way up. Two flavours. Zero apologies.</p>
+          <div class="mf-sticker" aria-hidden="true">
+            <span data-logo="sticker"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SHOP ============ -->
+      <section class="shop" id="shop" aria-labelledby="shop-h">
+        <div class="shop-head">
+          <h2 class="shop-title" id="shop-h">Pick your <span class="tag tag--guava">misfit.</span></h2>
+          <p class="shop-sub">Two cans. Both loud. Both zero sugar. Grab one, grab twelve, nobody’s judging.</p>
+        </div>
+        <div class="cards" data-cards></div>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section class="about" id="about" aria-labelledby="about-h">
+        <div class="about-logo" data-logo="about" aria-hidden="true"></div>
+        <div class="about-grid">
+          <div class="about-main">
+            <h2 class="about-title" id="about-h" data-about-title></h2>
+            <p class="about-lead" data-about-lead></p>
+          </div>
+          <div class="about-note">
+            <div class="about-body" data-about-body></div>
+            <ul class="about-stickers" aria-label="What's in the can">
+              <li class="chip chip--lemon">Zero sugar</li>
+              <li class="chip chip--guava">Real fruit</li>
+              <li class="chip chip--ink">Two cans, one attitude</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="contact-grid">
+          <div class="contact-intro">
+            <h2 class="contact-title" id="contact-h" data-contact-title></h2>
+            <p class="contact-lead" data-contact-lead></p>
+            <a class="contact-mail" data-email-link></a>
+          </div>
+          <form class="form" data-contact-form novalidate>
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" autocomplete="name" required placeholder="Your name" aria-describedby="e-name" />
+              <p class="field-err" id="e-name">We need a name to shout back at.</p>
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="e-email" />
+              <p class="field-err" id="e-email">That email doesn’t look right.</p>
+            </div>
+            <div class="field">
+              <label for="f-msg">Message</label>
+              <textarea id="f-msg" name="message" rows="5" required placeholder="Stockists, collabs, love letters…" aria-describedby="e-msg"></textarea>
+              <p class="field-err" id="e-msg">Say something, anything.</p>
+            </div>
+            <button class="btn btn--ink btn--big" type="submit">Send it <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <span class="footer-logo" data-logo="footer"></span>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#top" data-nav>Flavours</a>
+          <a href="#shop" data-nav>Shop</a>
+          <a href="#about" data-nav>About</a>
+          <a href="#contact" data-nav>Contact</a>
+        </nav>
+        <a class="footer-mail" data-email-link></a>
+      </div>
+      <p class="footer-word" aria-hidden="true">MISF<i>i</i>T</p>
+      <p class="footer-legal">© <span data-year></span> Drink Misfit. Never fit the mould.</p>
+    </footer>
+
+    <script type="module" src="/src/bold/main.js"></script>
+  </body>
+</html>
