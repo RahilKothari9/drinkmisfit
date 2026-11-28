@@ -116,10 +116,11 @@ $('[data-prev]').onclick = () => go(index - 1, { user: true });
 $('[data-next]').onclick = () => go(index + 1, { user: true });
 
 const carousel = $('[data-carousel]');
-carousel.addEventListener('pointerenter', () => (paused = true));
-carousel.addEventListener('pointerleave', () => (paused = false));
-carousel.addEventListener('focusin', () => (paused = true));
-carousel.addEventListener('focusout', () => (paused = false));
+const flavoursSec = $('#flavours');
+flavoursSec.addEventListener('pointerenter', () => (paused = true));
+flavoursSec.addEventListener('pointerleave', () => (paused = false));
+flavoursSec.addEventListener('focusin', () => (paused = true));
+flavoursSec.addEventListener('focusout', () => (paused = false));
 new IntersectionObserver(([e]) => (inView = e.isIntersecting), { threshold: 0.35 }).observe(carousel);
 
 // swipe on the info side (the can itself is drag-to-spin)

@@ -227,7 +227,7 @@ html:not(.webgl) .slide-hint { display: none; }
 }
 
 /* ---------- flavours carousel ---------- */
-.flavours { position: relative; padding: 4vh 0 7vh; border-top: 1px solid var(--line-soft); }
+.flavours { position: relative; padding: 3.5vh 0 6vh; border-top: 1px solid var(--line-soft); }
 .carousel { overflow: hidden; overflow: clip; touch-action: pan-y; }
 .carousel-track { display: flex; transition: transform 1s var(--ease); will-change: transform; }
 .slide {
@@ -236,11 +236,11 @@ html:not(.webgl) .slide-hint { display: none; }
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 4vw;
-  padding: 3vh max(var(--pad), 6vw);
-  min-height: min(86vh, 860px);
+  padding: 2vh max(var(--pad), 6vw) 3vh;
+  min-height: min(76vh, 780px);
 }
 .slide-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
-.slide-stage .can-view { height: min(66vh, 680px); }
+.slide-stage .can-view { height: min(60vh, 620px); }
 .slide-glow {
   position: absolute;
   inset: -6% -10% 8%;
@@ -330,7 +330,7 @@ html:not(.webgl) .slide-hint { display: none; }
 .also { margin-top: 26px; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); }
 .also button { background: none; border: 0; color: var(--fg); letter-spacing: inherit; text-transform: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 0 0 0 6px; }
 
-.carousel-ui { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 2vh; }
+.carousel-ui { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 0 0 1.5vh; padding: 0 var(--pad); }
 .carousel-arrow {
   width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-soft); background: none; color: var(--fg); cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
