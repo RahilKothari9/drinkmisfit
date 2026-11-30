@@ -28,25 +28,13 @@
       <p class="intro-hint">Click to skip</p>
     </div>
 
-    <!-- Fixed backdrop: everything that sits BEHIND the 3D can -->
-    <div class="backdrop" aria-hidden="true">
-      <div class="bd-glow"></div>
-      <div class="bd-hero">
-        <p class="bd-word bd-word--a"><span>DRINK</span></p>
-        <p class="bd-word bd-word--b"><span>MISF<i>i</i>T</span></p>
-      </div>
-      <div class="bd-names" data-names></div>
-      <div class="bd-vignette"></div>
-    </div>
-    <div class="can-stage" aria-hidden="true"></div>
     <div class="progress" aria-hidden="true"></div>
 
     <header class="nav">
       <a class="nav-logo" href="#home" aria-label="Drink Misfit, back to top" data-logo="nav"></a>
       <nav class="nav-links" aria-label="Main">
-        <a href="#manifesto">Story</a>
         <a href="#flavours">Flavours</a>
-        <a href="#about">About</a>
+        <a href="#about">Story</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="nav-right">
@@ -59,80 +47,76 @@
 
     <div class="menu" id="menu" hidden>
       <nav aria-label="Mobile">
-        <a href="#manifesto">Story</a>
+        <a href="#home">Home</a>
         <a href="#lemon">Classic Lemonade</a>
         <a href="#guava">Spicy Guava</a>
-        <a href="#about">About</a>
+        <a href="#about">Our Story</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
 
     <main id="main">
-      <!-- 01 HERO -->
+      <!-- 01 HERO: single iconic 3D hero can over editorial display type -->
       <section class="hero" id="home" data-chapter="01" data-chapter-name="Drink Misfit">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-words" data-hero-words aria-hidden="true">
+          <p class="bd-word bd-word--a"><span>DRINK</span></p>
+          <p class="bd-word bd-word--b"><span>MISF<i>i</i>T</span></p>
+        </div>
         <h1 class="sr-only">Drink Misfit: zero sugar lemonade</h1>
-        <img class="fallback hero-fallback" src="../img/can-lemon.webp" alt="Classic Lemonade can" width="400" height="940" />
+        <div class="hero-can" data-hero-can role="img" aria-label="Classic Lemonade 3D can. Drag to spin.">
+          <img class="fallback hero-fallback" src="../img/can-lemon.webp" alt="Classic Lemonade can" width="400" height="940" draggable="false" />
+        </div>
         <p class="hero-meta hero-meta--l"><span>Zero sugar · 330 ml</span></p>
-        <p class="hero-meta hero-meta--r"><span>Lemon · Guava</span></p>
-        <a class="scroll-cue" href="#manifesto"><span>Scroll</span><i aria-hidden="true"></i></a>
+        <p class="hero-meta hero-meta--r"><span>Never fit the mould</span></p>
+        <a class="scroll-cue" href="#flavours"><span>Scroll</span><i aria-hidden="true"></i></a>
       </section>
 
-      <!-- 02 MANIFESTO -->
-      <section class="manifesto" id="manifesto" data-chapter="02" data-chapter-name="Manifesto">
-        <div class="manifesto-sticky">
-          <div class="manifesto-copy">
-            <p class="chapter-tag">02 / Manifesto</p>
-            <h2 class="manifesto-title" data-manifesto>
-              <span class="mw">Never</span> <span class="mw">fit</span><br />
-              <span class="mw">the</span> <span class="mw mw--accent">mould.</span>
-            </h2>
-            <p class="manifesto-sub">Real fruit. Zero sugar.</p>
+      <!-- 02 FLAVOURS: clubbed horizontally (2-col studio split on desktop, horizontal tab/swipe carousel on narrow/mobile) -->
+      <section class="flavours" id="flavours" aria-label="Flavours" data-chapter="02" data-chapter-name="Flavours">
+        <span class="anchor" id="lemon" aria-hidden="true"></span>
+        <span class="anchor" id="guava" aria-hidden="true"></span>
+        <div class="fl-head">
+          <div class="fl-head-copy">
+            <p class="chapter-tag">02 / The lineup</p>
+            <h2 class="fl-heading">Two flavours. <span>Zero sugar.</span></h2>
+          </div>
+          <div class="fl-switcher" data-fl-switcher role="group" aria-label="Switch flavour">
+            <button type="button" class="fl-arrow" data-fl-prev aria-label="Previous flavour">←</button>
+            <div class="fl-tabs" data-fl-tabs role="tablist"></div>
+            <button type="button" class="fl-arrow" data-fl-next aria-label="Next flavour">→</button>
           </div>
         </div>
-      </section>
-
-      <!-- 03 FLAVOURS: pinned 2-panel horizontal showcase on desktop, stacked on mobile -->
-      <section class="flavours" id="flavours" aria-label="Flavours" data-chapter="03" data-chapter-name="Flavours">
-        <div class="fl-sticky">
-          <div class="fl-track" data-track></div>
-          <div class="fl-dots" data-fl-dots role="group" aria-label="Jump to flavour"></div>
+        <div class="fl-viewport" data-fl-viewport>
+          <div class="fl-grid" data-track></div>
         </div>
       </section>
 
-      <!-- 04 CLOSE-UP -->
-      <section class="closeup" id="detail" aria-label="The details" data-chapter="04" data-chapter-name="Detail">
-        <div class="closeup-sticky">
-          <div class="letterbox letterbox--t" aria-hidden="true"></div>
-          <div class="letterbox letterbox--b" aria-hidden="true"></div>
-          <img class="fallback closeup-fallback" src="../img/can-lemon-hero.webp" alt="" loading="lazy" />
-          <p class="chapter-tag closeup-tag">04 / Up close</p>
-          <ul class="callouts">
-            <li class="callout callout--1"><strong>330 ml</strong></li>
-            <li class="callout callout--2"><strong>Zero sugar</strong></li>
-            <li class="callout callout--3"><strong>Real fruit</strong></li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- 05 ABOUT -->
-      <section class="about" id="about" data-chapter="05" data-chapter-name="About us">
+      <!-- 03 STORY: pure bold editorial typography + brand pillars (zero redundant can) -->
+      <section class="about" id="about" data-chapter="03" data-chapter-name="Our story">
         <div class="about-grid">
-          <div class="about-slot" aria-hidden="true">
-            <img class="fallback" src="../img/can-lemon.webp" alt="" loading="lazy" width="400" height="940" />
+          <div class="about-headline">
+            <p class="chapter-tag">03 / Our story</p>
+            <h2 class="story-display">Never fit<br />the <em>mould.</em></h2>
+            <dl class="story-stats" aria-label="Product highlights">
+              <div><dt>Sugar</dt><dd>0g</dd></div>
+              <div><dt>Slim can</dt><dd>330 ml</dd></div>
+              <div><dt>Ingredients</dt><dd>Real fruit</dd></div>
+            </dl>
           </div>
           <div class="about-copy">
-            <p class="chapter-tag">05 / <span data-about-title></span></p>
             <p class="about-lead" data-about-lead></p>
             <div class="about-body" data-about-body></div>
+            <a class="btn" href="#flavours"><span>Explore flavours</span><i aria-hidden="true">→</i></a>
           </div>
         </div>
       </section>
 
-      <!-- 06 CONTACT -->
-      <section class="contact" id="contact" data-chapter="06" data-chapter-name="Contact">
+      <!-- 04 CONTACT -->
+      <section class="contact" id="contact" data-chapter="04" data-chapter-name="Contact">
         <div class="contact-inner">
           <div class="contact-head">
-            <p class="chapter-tag">06 / Get in touch</p>
+            <p class="chapter-tag">04 / Get in touch</p>
             <h2 class="contact-title" data-contact-title></h2>
             <p class="contact-lead" data-contact-lead></p>
             <a class="contact-mail" data-email-link></a>
