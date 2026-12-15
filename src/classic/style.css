@@ -108,7 +108,7 @@ p, h1, h2, h3 { margin: 0; }
 .nav-logo { width: 54px; color: #fff; display: block; transition: color 0.25s; }
 .nav-brand:hover .nav-logo { opacity: 0.75; }
 /* Wordmark lives in the navbar on phones only (desktop keeps it centred in the hero) */
-.nav-word { display: none; font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
+.nav-word { display: block; font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
 .nav-word b, .wordmark b { font-weight: inherit; color: var(--lemon); }
 .nav-word i { font-style: normal; text-transform: lowercase; color: var(--guava); }
 .nav-logo svg { width: 100%; height: auto; display: block; }
