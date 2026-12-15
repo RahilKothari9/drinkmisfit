@@ -364,7 +364,7 @@ if (stage.ok) {
 // ---------- Dark-Bold Ticker ----------
 {
   const star = icon('star');
-  const items = ['High electrolytes', 'High vitamins', 'Low sugar', 'Classic Lemonade', 'Spicy Guava', 'Drink Mischif'];
+  const items = ['High electrolytes', 'High vitamins', 'Low sugar', 'Real fruit concentrate', '7 cal', 'Drink Mischif'];
   const seq = items.map((t) => `<span class="ticker-item">${t}${star}</span>`).join('');
   const track = $('[data-ticker]');
   track.innerHTML = `<div class="ticker-seq">${seq}${seq}</div><div class="ticker-seq">${seq}${seq}</div>`;
