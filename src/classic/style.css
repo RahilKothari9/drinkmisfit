@@ -71,7 +71,7 @@ p, h1, h2, h3 { margin: 0; }
   place-items: center;
   transition: opacity 0.8s var(--ease), visibility 0.8s;
 }
-.intro-logo { width: min(240px, 46vw); color: #fff; filter: drop-shadow(0 0 22px rgba(242, 222, 92, 0.25)); }
+.intro-logo { width: min(240px, 46vw); color: #fff; filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.2)); }
 .intro-logo svg { width: 100%; height: auto; overflow: visible; }
 .intro-logo path { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1.5s var(--ease) forwards; }
 .intro-logo path:nth-child(2) { animation-delay: 0.25s; }
@@ -106,7 +106,7 @@ p, h1, h2, h3 { margin: 0; }
 }
 .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
 .nav-logo { width: 54px; color: #fff; display: block; transition: color 0.25s; }
-.nav-brand:hover .nav-logo { color: var(--lemon); }
+.nav-brand:hover .nav-logo { opacity: 0.75; }
 /* Wordmark lives in the navbar on phones only (desktop keeps it centred in the hero) */
 .nav-word { display: none; font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
 .nav-word b, .wordmark b { font-weight: inherit; color: var(--lemon); }
@@ -242,7 +242,7 @@ p, h1, h2, h3 { margin: 0; }
 .cap-dot--p { background: var(--guava); }
 
 .hero-mark { position: relative; z-index: 1; display: grid; place-items: center; aspect-ratio: 480 / 350; }
-.hero-mark-logo { position: absolute; inset: 0; color: rgba(242, 222, 92, 0.28); }
+.hero-mark-logo { position: absolute; inset: 0; color: rgba(255, 255, 255, 0.32); }
 .hero-mark-logo svg { width: 100%; height: 100%; overflow: visible; }
 .hero-mark-logo path { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
 .ready .hero-mark-logo path { animation: draw 2.2s var(--ease) 0.2s forwards; }
@@ -674,7 +674,7 @@ p, h1, h2, h3 { margin: 0; }
   border-top: 1px solid var(--line-soft);
 }
 .footer-top { display: flex; align-items: center; gap: 20px 32px; flex-wrap: wrap; max-width: 1360px; margin: 0 auto; }
-.footer-logo { width: 54px; color: var(--lemon); }
+.footer-logo { width: 54px; color: #fff; }
 .footer-logo svg { width: 100%; height: auto; }
 .footer-links { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-left: auto; }
 .footer-links a, .footer-mail {
@@ -782,7 +782,7 @@ p, h1, h2, h3 { margin: 0; }
   .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hero { padding-top: 20px; padding-bottom: 84px; }
   .hero-mark { width: min(210px, 54vw); margin: 0 auto 6px; }
-  .hero-mark-logo { color: rgba(245, 244, 239, 0.88); }
+  .hero-mark-logo { color: #fff; }
   .hero .can-view { height: 42svh; }
 }
 @media (max-width: 600px) {
