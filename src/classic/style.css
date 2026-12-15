@@ -616,7 +616,7 @@ p, h1, h2, h3 { margin: 0; }
 .contact-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(72px, 10vw, 160px);
+  font-size: clamp(56px, 6vw, 96px);
   line-height: 0.85;
   text-transform: uppercase;
   color: #fff;
@@ -691,7 +691,7 @@ p, h1, h2, h3 { margin: 0; }
 .footer-word {
   margin: clamp(28px, 4vw, 48px) 0 0;
   font-family: var(--display);
-  font-size: clamp(64px, 11vw, 168px);
+  font-size: clamp(48px, 6vw, 96px);
   line-height: 0.84;
   text-align: center;
   color: var(--lemon);
