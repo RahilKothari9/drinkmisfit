@@ -8,8 +8,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        cinematic: resolve(import.meta.dirname, 'cinematic/index.html'),
-        bold: resolve(import.meta.dirname, 'bold/index.html'),
+        about: resolve(import.meta.dirname, 'about/index.html'),
       },
     },
   },

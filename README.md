@@ -1,14 +1,11 @@
-# Drink Misfit: website
+# Drink Mischif: website
 
-Zero-sugar lemonade for people who never fit the mould. One codebase, three design directions, one real-time 3D can.
+Zero-sugar lemonade for people who never fit the mould. One codebase, real-time 3D cans built in Three.js.
 
-| URL | Direction |
+| URL | Page |
 | --- | --- |
-| `/` | **Classic**: faithful to the original mockups (black, minimal, Montserrat), polished |
-| `/cinematic/` | **Cinematic**: one hero can travels through a scroll-driven story |
-| `/bold/` | **Bold**: full-screen flavour colour, loud type, sticker energy |
-
-A small "Design" pill (bottom-left) switches between them for review. Remove `mountVariantSwitcher(...)` from each `main.js` before launch.
+| `/` | **Home**: dark hero with both cans, full-colour flavour shop, founders teaser, contact |
+| `/about/` | **About**: Nimay & Rishab, the story, and behind-the-scenes photo/video slots |
 
 ## Run it
 

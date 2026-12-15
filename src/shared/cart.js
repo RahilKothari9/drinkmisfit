@@ -2,7 +2,7 @@
 // `checkout()` is the single integration point for Shopify / Stripe later.
 import { FLAVOURS, flavourById, formatPrice } from './content.js';
 
-const KEY = 'misfit-cart-v1';
+const KEY = 'mischif-cart-v1';
 const listeners = new Set();
 let items = load();
 

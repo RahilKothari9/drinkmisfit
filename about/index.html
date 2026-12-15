@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Us · Drink Mischif</title>
+    <meta name="description" content="Meet Nimay Parikh and Rishab Jiandani, the two friends behind Drink Mischif." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="About Us · Drink Mischif" />
+    <meta property="og:description" content="Meet Nimay Parikh and Rishab Jiandani, the two friends behind Drink Mischif." />
+    <meta property="og:image" content="../img/can-lemon-hero.webp" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="about-page">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    </svg>
+
+    <header class="nav">
+      <a class="nav-brand" href="../" aria-label="Drink Mischif home">
+        <span class="nav-logo" data-logo="nav"></span>
+        <span class="nav-word" aria-hidden="true">D<b>R</b>INK MISCH<i>i</i>F</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../#lemon" data-accent="lemon">Lemon</a>
+        <a href="../#guava" data-accent="guava">Guava</a>
+        <a href="./" aria-current="page">About Us</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <button class="nav-cart" data-cart-open aria-label="Open cart">
+        <span>Cart</span><span class="nav-cart-count" data-cart-count>0</span>
+      </button>
+      <button class="nav-burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </header>
+
+    <main>
+      <!-- FOUNDERS -->
+      <section class="ab-hero">
+        <div class="wrap">
+          <h1 class="ab-title">Two friends.<br />Same <span>brain.</span></h1>
+          <!-- Swap each .founder-photo placeholder for an <img> once portraits arrive -->
+          <div class="founders" data-founders></div>
+        </div>
+      </section>
+
+      <!-- STORY -->
+      <section class="ab-story" aria-labelledby="story-h">
+        <div class="wrap ab-story-grid">
+          <h2 class="ab-h2" id="story-h">How it<br /><span>started.</span></h2>
+          <div class="ab-copy">
+            <div data-about-body></div>
+            <p class="ab-sign">Nimay &amp; Rishab</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEHIND THE SCENES (photo / video slots for later) -->
+      <section class="ab-bts" aria-labelledby="bts-h">
+        <div class="wrap">
+          <div class="ab-bts-head">
+            <h2 class="ab-h2" id="bts-h">Behind the <span>scenes.</span></h2>
+            <p>Photos and videos dropping soon.</p>
+          </div>
+          <div class="bts-grid">
+            <div class="bts-tile bts-tile--main">
+              <span class="bts-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+              <span class="bts-label">Video</span>
+            </div>
+            <div class="bts-tile bts-tile--y"><span class="bts-label">Photo</span></div>
+            <div class="bts-tile bts-tile--p"><span class="bts-label">Photo</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="ab-cta">
+        <div class="wrap ab-cta-inner">
+          <h2 class="ab-h2">Taste the <span>mischif.</span></h2>
+          <div class="ab-cta-actions">
+            <a class="btn btn--lemon" href="../#lemon">Classic Lemonade <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--guava" href="../#guava">Spicy Guava <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <a class="footer-logo" href="../" aria-label="Drink Mischif home" data-logo="footer"></a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="../">Home</a>
+          <a href="../#flavours">Flavours</a>
+          <a href="./">About Us</a>
+          <a href="../#contact">Contact</a>
+        </nav>
+        <a class="footer-mail" data-email-link></a>
+      </div>
+      <p class="footer-word" aria-hidden="true">MISCH<i>i</i>F</p>
+      <p class="footer-legal">© <span data-year></span> Drink Mischif. Never fit the mould.</p>
+    </footer>
+
+    <script type="module" src="/src/about/main.js"></script>
+  </body>
+</html>

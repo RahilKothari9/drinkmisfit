@@ -104,27 +104,6 @@
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-.variant-switch {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  background: rgba(20, 20, 22, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  font: 500 11px/1 'Montserrat', system-ui, sans-serif;
-  letter-spacing: 0.08em;
-}
-.variant-switch span { color: #8a8a8a; padding: 0 8px 0 10px; text-transform: uppercase; }
-.variant-switch a { color: #ddd; text-decoration: none; padding: 7px 11px; border-radius: 999px; }
-.variant-switch a:hover { background: rgba(255, 255, 255, 0.1); }
-.variant-switch a[aria-current] { background: #f2f2f2; color: #000; }
-.variant-switch button { background: none; border: 0; color: #8a8a8a; cursor: pointer; font-size: 15px; padding: 0 8px; }
-
 @media (prefers-reduced-motion: reduce) {
   .cart-drawer, .cart-scrim, .toast { transition: none; }
 }

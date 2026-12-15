@@ -11,7 +11,7 @@ export const LOGO_PATHS = [
 
 export const LOGO_VIEWBOX = '18 76 480 350';
 
-export function logoSVG({ className = '', strokeWidth = 6, title = 'Drink Misfit' } = {}) {
+export function logoSVG({ className = '', strokeWidth = 6, title = 'Drink Mischif' } = {}) {
   return `<svg class="${className}" viewBox="${LOGO_VIEWBOX}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linejoin="miter" stroke-miterlimit="12" role="img" aria-label="${title}">${LOGO_PATHS.map(
     (d) => `<path d="${d}" vector-effect="non-scaling-stroke"/>`
   ).join('')}</svg>`;

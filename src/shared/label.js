@@ -281,13 +281,13 @@ export function drawLabel(flavour, W, H) {
   const panelL = front - W * 0.155;
   const textW = W * 0.29;
 
-  // DRINK / MISFIT outline
+  // DRINK / MISCHIF outline
   ctx.strokeStyle = '#8a8a8e';
   ctx.lineWidth = H * 0.0032;
   ctx.lineJoin = 'round';
   const big = `400 ${Math.round(H * 0.14)}px 'Archivo Black'`;
   fitText(ctx, 'DRINK', panelL, H * 0.265, textW, big, { stroke: true });
-  fitText(ctx, 'MISFIT', panelL, H * 0.39, textW, big, { stroke: true });
+  fitText(ctx, 'MISCHIF', panelL, H * 0.39, textW, big, { stroke: true });
 
   // flavour name
   ctx.fillStyle = '#c4c4c8';
@@ -340,7 +340,7 @@ export function drawLabel(flavour, W, H) {
   ctx.fillText('NEVER FIT THE MOULD.', backL, y);
   ctx.fillStyle = '#8f8f94';
   ctx.font = `600 ${Math.round(H * 0.015)}px 'Archivo Variable'`;
-  ctx.fillText('DRINKMISFIT.COM   ·   PLEASE RECYCLE', backL, y + H * 0.04);
+  ctx.fillText('DRINKMISCHIF.COM   ·   PLEASE RECYCLE', backL, y + H * 0.04);
 
   // barcode on the far side, rotated
   ctx.save();

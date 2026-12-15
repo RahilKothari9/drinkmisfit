@@ -2,16 +2,16 @@
 // Everything marked DRAFT was written as a starting point and should be reviewed.
 
 export const BRAND = {
-  name: 'Drink Misfit',
+  name: 'Drink Mischif',
   tagline: 'Never fit the mould.', // DRAFT
-  email: 'hello@drinkmisfit.com', // PLACEHOLDER: confirm real inbox
+  email: 'hello@drinkmischif.com', // PLACEHOLDER: confirm real inbox
   currency: 'INR',
 };
 
 export const FLAVOURS = [
   {
     id: 'lemon',
-    sku: 'MSF-LEMON-330',
+    sku: 'MSC-LEMON-330',
     name: 'Classic Lemonade',
     short: 'Lemon',
     lines: ['CLASSIC', 'LEMONADE'],
@@ -32,7 +32,7 @@ export const FLAVOURS = [
   },
   {
     id: 'guava',
-    sku: 'MSF-GUAVA-330',
+    sku: 'MSC-GUAVA-330',
     name: 'Spicy Guava',
     short: 'Guava',
     lines: ['SPICY GUAVA', 'LEMONADE'],
@@ -53,18 +53,25 @@ export const FLAVOURS = [
   },
 ];
 
-// DRAFT copy
 export const ABOUT = {
   title: 'About us',
-  lead: 'Lemonade got boring. So we broke it.',
+  lead: 'Two friends. One obsession.',
+  teaser:
+    'Meet <strong>Nimay Parikh</strong> and <strong>Rishab Jiandani</strong>. Gym regulars who think twice before adding sugar to literally anything, so they made a lemonade that’s actually good for you.',
   body: [
-    'Every lemonade on the shelf tasted too sweet and too safe. So we made real-fruit, zero-sugar cans that never fit the mould.',
+    'Meet Nimay Parikh and Rishab Jiandani. One studied psychology at KC, the other finance at Jai Hind. Different degrees, different career experiments, but somehow the same brain.',
+    "We're both gym regulars, health-conscious (most of the time) and the kind of people who think twice before ordering a beer or adding sugar to literally anything. Except, of course, when it comes to our Friday ritual of heading to 145 KG.",
+    "Somewhere between all the overthinking and thirst for something refreshing, we thought: why isn't there a lemonade that's actually good for you? And that's how Drink Mischif happened. High electrolytes, high vitamins, low sugar. All the good stuff, none of the unnecessary.",
+  ],
+  founders: [
+    { name: 'Nimay Parikh', initials: 'NP', study: 'Psychology, KC College', accent: 'lemon' },
+    { name: 'Rishab Jiandani', initials: 'RJ', study: 'Finance, Jai Hind College', accent: 'guava' },
   ],
 };
 
 export const CONTACT = {
   title: 'Contact',
-  lead: 'Stockists, collabs, or just say hi.', // DRAFT
+  lead: 'Stockists, collabs or love letters. We read everything.', // DRAFT
 };
 
 export const formatPrice = (n) =>

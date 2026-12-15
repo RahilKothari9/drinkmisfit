@@ -83,7 +83,7 @@ export function mountCartUI({ base = '' } = {}) {
         </li>`
           )
           .join('')}</ul>`
-      : `<div class="cart-empty"><p>Your cart is empty.</p><p class="cart-empty-sub">Go on, be a misfit.</p></div>`;
+      : `<div class="cart-empty"><p>Your cart is empty.</p><p class="cart-empty-sub">Go on, cause a little mischif.</p></div>`;
   });
 
   let tt;
@@ -94,23 +94,6 @@ export function mountCartUI({ base = '' } = {}) {
     tt = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
   return { open, close, toast };
-}
-
-/** Small floating pill to jump between the three design directions (for review). */
-export function mountVariantSwitcher(current, base) {
-  const v = [
-    ['classic', 'Classic', base],
-    ['cinematic', 'Cinematic', base + 'cinematic/'],
-    ['bold', 'Bold', base + 'bold/'],
-  ];
-  const nav = document.createElement('nav');
-  nav.className = 'variant-switch';
-  nav.setAttribute('aria-label', 'Design variants');
-  nav.innerHTML = `<span>Design</span>${v
-    .map(([id, label, href]) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`)
-    .join('')}<button aria-label="Hide design switcher">×</button>`;
-  nav.querySelector('button').onclick = () => nav.remove();
-  document.body.appendChild(nav);
 }
 
 export { BRAND };
