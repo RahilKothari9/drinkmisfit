@@ -66,11 +66,13 @@ function glowStroke(ctx, drawPath, color, width, glowColor) {
   ctx.restore();
 }
 
-/** Half lemon slice; the flat side sits on the line p1 -> p2, round side to the lower right. */
-function drawLemon(ctx, cx, cy, r, ang, H) {
-  const yellow = '#ffe11a';
-  const gold = '#c79a00';
-  const glow = 'rgba(255,225,26,0.22)';
+/** Half citrus slice; uses custom accent tint for new flavours until custom fruit art is added. */
+function drawLemon(ctx, cx, cy, r, ang, H, tint = null) {
+  const yellow = tint || '#ffe11a';
+  const gold = tint || '#c79a00';
+  const glow = tint ? `${tint}38` : 'rgba(255,225,26,0.22)';
+  const flesh = tint ? `${tint}26` : 'rgba(199,154,0,0.16)';
+  const segFill = tint ? `${tint}20` : 'rgba(255,225,26,0.13)';
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(ang);
@@ -78,12 +80,12 @@ function drawLemon(ctx, cx, cy, r, ang, H) {
   const grad = ctx.createLinearGradient(-r, 0, r, 0);
   grad.addColorStop(0, gold);
   grad.addColorStop(0.5, yellow);
-  grad.addColorStop(1, '#fff27a');
+  grad.addColorStop(1, tint ? '#ffffff' : '#fff27a');
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
   // flesh tint
-  ctx.fillStyle = 'rgba(199,154,0,0.16)';
+  ctx.fillStyle = flesh;
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.84, 0, Math.PI);
   ctx.closePath();
@@ -127,7 +129,7 @@ function drawLemon(ctx, cx, cy, r, ang, H) {
       ctx.closePath();
     };
     wedge();
-    ctx.fillStyle = 'rgba(255,225,26,0.13)';
+    ctx.fillStyle = segFill;
     ctx.fill();
     glowStroke(ctx, wedge, grad, lw, glow);
     // juice vesicle lines
@@ -315,7 +317,7 @@ export function drawLabel(flavour, W, H) {
   ctx.rect(0, 0, W, H * 0.985);
   ctx.clip();
   if (flavour.id === 'guava') drawGuava(ctx, cx, cy, r, ang + Math.PI, H);
-  else drawLemon(ctx, cx, cy, r, ang + Math.PI, H);
+  else drawLemon(ctx, cx, cy, r, ang + Math.PI, H, flavour.id === 'lemon' ? null : flavour.accent);
   ctx.restore();
 
   // vertical benefit strip (left of the front)

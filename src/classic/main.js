@@ -16,10 +16,10 @@ const reduced = prefersReducedMotion();
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 // Per-flavour Bold buying showcase palette
-const THEME = {
-  lemon: { bg: '#f2de5c', pop: '#fffbe6', alt: '#ea638c' },
-  guava: { bg: '#ea638c', pop: '#fff0f5', alt: '#f2de5c' },
-};
+// Per-flavour buying-section palette, built from content.js so new flavours just work
+const THEME = Object.fromEntries(
+  FLAVOURS.map((f, i) => [f.id, { bg: f.colour, pop: f.tint, alt: FLAVOURS[(i + 1) % FLAVOURS.length].colour }])
+);
 const AUTOPLAY = 6; // seconds per flavour
 
 // ---------- logos ----------
@@ -60,22 +60,56 @@ $$('[data-email-link]').forEach((a) => {
 const ui = mountCartUI({ base: BASE });
 const toast = ui.toast;
 
+// ---------- HERO: built from FLAVOURS (one can + one colour field per flavour) ----------
+const heroEl = $('#home');
+const FN = FLAVOURS.length;
+{
+  heroEl.dataset.count = FN;
+  heroEl.style.setProperty('--n', FN);
+  const step = 100 / FN;
+  const fig = (f) => `
+    <figure class="hero-can" style="--glow:${f.glow};--c:${f.colour}">
+      <div class="can-view" data-can="${f.id}" data-goto="${f.id}" role="button" tabindex="0" aria-label="${f.name}: drag to spin, click to view">
+        <img class="can-fallback" src="${BASE}${f.image}" alt="${f.name} can" draggable="false" />
+      </div>
+      <figcaption><i class="cap-dot" aria-hidden="true"></i>${f.name}</figcaption>
+    </figure>`;
+  const mark = $('.hero-mark', heroEl);
+  const half = Math.ceil(FN / 2);
+  mark.insertAdjacentHTML('beforebegin', FLAVOURS.slice(0, half).map(fig).join(''));
+  mark.insertAdjacentHTML('afterend', FLAVOURS.slice(half).map(fig).join(''));
+
+  // straight diagonal colour fields (used when ?hero=split / ?split is active)
+  const stops = FLAVOURS.map((f, i) => `${f.colour} ${i * step}% ${(i + 1) * step}%`).join(', ');
+  heroEl.style.setProperty('--hero-stops', stops);
+
+  // #<flavour-id> deep-link anchors in the shop section
+  $('[data-buy-stage]').insertAdjacentHTML('afterbegin', FLAVOURS.map((f) => `<span class="anchor" id="${f.id}"></span>`).join(''));
+}
+
 // ---------- 3D stage (z-index: 10 sits ABOVE .buy-words [3] and BELOW .buy-bar [25] & .nav [60]) ----------
 const stage = new Stage({ zIndex: 10 });
 const heroViews = [];
 let buyView = null;
+// Split hero flag (?hero=split or ?split): cans lean in towards the logo
+const heroTilt = document.documentElement.dataset.hero === 'split' ? 0.2 : 0;
 if (stage.ok) {
   document.documentElement.classList.add('webgl');
-  $$('.hero [data-can]').forEach((el) => {
+  $$('.hero [data-can]').forEach((el, i) => {
     const v = stage.addView(el, {
       flavour: el.dataset.can,
-      fit: 0.86,
+      fit: heroTilt ? 0.8 : 0.86,
       rig: { idleSpeed: 0.4 },
     });
-    v.rig.spin.rotation.y = el.dataset.can === 'guava' ? -0.6 : 0.6;
+    // cans lean in towards the centre: outermost lean most, a middle can stays upright
+    const k = FN > 1 ? (i - (FN - 1) / 2) / ((FN - 1) / 2) : 0;
+    // start angled slightly right of centre so idle +y spin sweeps straight across the front label
+    v.rig.spin.rotation.y = i % 2 ? -0.35 : -0.15;
+    v.rig.rotation.z = k * heroTilt;
     heroViews.push(v);
   });
 }
+
 
 // ---------- BOLD-STYLE BUYING SHOWCASE ----------
 const buyStage = $('[data-buy-stage]');

@@ -10,6 +10,16 @@
     <meta property="og:description" content="High electrolytes, high vitamins, zero sugar lemonade. Classic Lemonade and Spicy Guava." />
     <meta property="og:image" content="img/can-lemon-hero.webp" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Optional split hero behind flag for future reference: ?hero=split (or ?split) */
+      (function () {
+        try {
+          sessionStorage.removeItem('mischif-hero');
+          var q = new URLSearchParams(location.search);
+          if (q.get('hero') === 'split' || q.has('split')) document.documentElement.setAttribute('data-hero', 'split');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="classic">
     <!-- reusable icons -->
@@ -64,32 +74,24 @@
     </header>
 
     <main>
-      <!-- 01 CLASSIC HERO (with Bold font + yellow & pink accents) -->
+      <!-- 01 HERO (default dark hero; add ?hero=split or ?split for the diagonal split hero) -->
       <section class="hero" id="home" aria-label="Drink Mischif">
-        <figure class="hero-can hero-can--lemon">
-          <div class="can-view" data-can="lemon" data-goto="lemon" role="button" tabindex="0" aria-label="Classic Lemonade: drag to spin, click to view">
-            <img class="can-fallback" src="img/can-lemon.webp" alt="Classic Lemonade can" draggable="false" />
-          </div>
-          <figcaption><i class="cap-dot cap-dot--y" aria-hidden="true"></i>Classic Lemonade</figcaption>
-        </figure>
+        <!-- one can per flavour is inserted around the logo from src/shared/content.js -->
 
         <div class="hero-mark">
           <div class="hero-mark-logo" data-logo="hero"></div>
           <h1 class="wordmark"><span>D<b>R</b>INK</span><span>MISCH<i>i</i>F</span></h1>
         </div>
 
-        <figure class="hero-can hero-can--guava">
-          <div class="can-view" data-can="guava" data-goto="guava" role="button" tabindex="0" aria-label="Spicy Guava: drag to spin, click to view">
-            <img class="can-fallback" src="img/can-guava.webp" alt="Spicy Guava can" draggable="false" />
-          </div>
-          <figcaption><i class="cap-dot cap-dot--p" aria-hidden="true"></i>Spicy Guava</figcaption>
-        </figure>
-
+        <div class="hero-foot">
+          <p class="hero-tag">Zero sugar lemonade</p>
+          <a class="hero-shop" href="#flavours">Shop now <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
       </section>
 
       <!-- 02 BOLD-STYLE FULL-BLEED BUYING SHOWCASE -->
       <section class="buy-stage" id="flavours" data-buy-stage aria-roledescription="carousel" aria-label="Shop flavours">
-        <span class="anchor" id="lemon"></span><span class="anchor" id="guava"></span>
+        <!-- #<flavour-id> anchors are inserted here from content.js -->
         <div class="buy-bg" data-buy-bg aria-hidden="true"></div>
         <div class="buy-flood" data-buy-flood aria-hidden="true"></div>
         <div class="buy-words" data-buy-words aria-hidden="true"></div>

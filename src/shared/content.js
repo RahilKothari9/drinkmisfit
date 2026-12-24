@@ -8,6 +8,12 @@ export const BRAND = {
   currency: 'INR',
 };
 
+// To add a flavour: copy one block below and give it a unique id, name, short name, price,
+// colours and can image. Everything on the site (hero, shop, cart, links) builds itself from
+// this list. The 3D can label art is drawn per flavour in src/shared/label.js; a new flavour
+// uses the lemon artwork until its own fruit drawing / print file is added there.
+//   colour: the flat flavour colour (hero colour field, shop background, buttons)
+//   tint:   a pale version of it (giant backdrop word in the shop section)
 export const FLAVOURS = [
   {
     id: 'lemon',
@@ -18,6 +24,8 @@ export const FLAVOURS = [
     price: 120,
     accent: '#f5d90a',
     accentDeep: '#b88a00',
+    colour: '#f2de5c',
+    tint: '#fffbe6',
     glow: 'rgba(245, 217, 10, 0.32)',
     image: 'img/can-lemon.webp',
     // DRAFT copy
@@ -39,6 +47,8 @@ export const FLAVOURS = [
     price: 120,
     accent: '#ff3d7f',
     accentDeep: '#9fdc4c',
+    colour: '#ea638c',
+    tint: '#fff0f5',
     glow: 'rgba(255, 61, 127, 0.30)',
     image: 'img/can-guava.webp',
     // DRAFT copy

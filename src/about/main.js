@@ -1,5 +1,5 @@
 import './style.css';
-import { ABOUT, BRAND } from '../shared/content.js';
+import { ABOUT, BRAND, FLAVOURS } from '../shared/content.js';
 import { logoSVG } from '../shared/logo.js';
 import { mountCartUI } from '../shared/ui.js';
 
@@ -21,6 +21,10 @@ $('[data-founders]').innerHTML = ABOUT.founders
   .join('');
 
 $('[data-about-body]').innerHTML = ABOUT.body.map((p) => `<p>${p}</p>`).join('');
+// One button per flavour (from content.js)
+$('[data-flavour-ctas]').innerHTML = FLAVOURS.map(
+  (f) => `<a class="btn" style="background:${f.colour};color:#121214" href="../#${f.id}">${f.name} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>`
+).join('');
 $('[data-year]').textContent = new Date().getFullYear();
 $$('[data-email-link]').forEach((a) => {
   a.href = `mailto:${BRAND.email}`;

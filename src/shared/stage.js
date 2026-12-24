@@ -195,7 +195,10 @@ export class Stage {
         cam.updateProjectionMatrix();
       }
       if (v.autoCamera !== false) {
-        const d = v.distance ?? (17 / v.fit) / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
+        const tanY = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+        const dY = (17 / v.fit) / (2 * tanY);
+        const dX = (9.6 / v.fit) / (2 * tanY * Math.max(aspect, 0.25));
+        const d = v.distance ?? Math.max(dY, dX);
         if (cam.position.z !== d) {
           cam.position.set(0, 0, d);
           cam.lookAt(0, 0, 0);
