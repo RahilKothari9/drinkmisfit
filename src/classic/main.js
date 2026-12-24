@@ -363,9 +363,10 @@ if (stage.ok) {
 
 // ---------- Dark-Bold Ticker ----------
 {
-  const star = icon('star');
-  const items = ['High electrolytes', 'High vitamins', 'Low sugar', 'Real fruit concentrate', '7 cal', 'Drink Mischif'];
-  const seq = items.map((t) => `<span class="ticker-item">${t}${star}</span>`).join('');
+  const lemon = icon('lemon');
+  const guava = icon('guava');
+  const items = ['High electrolytes', 'High vitamins', 'Zero sugar', 'Real fruit concentrate', '7 kcal', 'Drink Mischif'];
+  const seq = items.map((t, i) => `<span class="ticker-item">${t}${i % 2 === 0 ? lemon : guava}</span>`).join('');
   const track = $('[data-ticker]');
   track.innerHTML = `<div class="ticker-seq">${seq}${seq}</div><div class="ticker-seq">${seq}${seq}</div>`;
   if (!reduced) {
