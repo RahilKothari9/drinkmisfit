@@ -581,7 +581,7 @@ p, h1, h2, h3 { margin: 0; }
 .story-teaser-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: calc(clamp(58px, 8.4vw, 136px) * var(--ds));
+  font-size: calc(var(--h-section) * var(--ds));
   line-height: 0.9;
   text-transform: uppercase;
   color: #fff;
@@ -631,7 +631,7 @@ p, h1, h2, h3 { margin: 0; }
 .contact-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: calc(clamp(56px, 6vw, 96px) * var(--ds));
+  font-size: calc(var(--h-section) * var(--ds));
   line-height: 0.85;
   text-transform: uppercase;
   color: #fff;

@@ -61,7 +61,7 @@ export const ABOUT = {
   body: [
     'Meet Nimay Parikh and Rishab Jiandani. One studied psychology at KC, the other finance at Jai Hind. Different degrees, different career experiments, but somehow the same brain.',
     "We're both gym regulars, health-conscious (most of the time) and the kind of people who think twice before ordering a beer or adding sugar to literally anything. Except, of course, when it comes to our Friday ritual of heading to 145 KG.",
-    "Somewhere between all the overthinking and thirst for something refreshing, we thought: why isn't there a lemonade that's actually good for you? And that's how Drink Mischif happened. High electrolytes, high vitamins, low sugar. All the good stuff, none of the unnecessary.",
+    "Somewhere between all the overthinking and thirst for something refreshing, we thought: why isn't there a lemonade that's actually good for you? And that's how Drink Mischif happened. High electrolytes, high vitamins, zero sugar. All the good stuff, none of the unnecessary.",
   ],
   founders: [
     { name: 'Nimay Parikh', initials: 'NP', study: 'Psychology, KC College', accent: 'lemon' },
