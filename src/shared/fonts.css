@@ -1,0 +1,16 @@
+/* Brand typography (self-hosted).
+   Bevellier (display) + Satoshi (body): Fontshare / Indian Type Foundry,
+   ITF Free Font License (free for commercial use).
+   Bevellier is a single cut registered across weights 100–900, so every existing
+   `font-weight` on headings renders that one intended cut (no faux-bold). */
+@font-face { font-family: 'Bevellier'; src: url('./fonts/Bevellier-600.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('./fonts/Satoshi-400.woff2') format('woff2'); font-weight: 100 450; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('./fonts/Satoshi-500.woff2') format('woff2'); font-weight: 451 599; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('./fonts/Satoshi-700.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+
+/* --ds scales display sizes (set against the old condensed face) to keep each heading's footprint. */
+:root {
+  --display: 'Bevellier', 'Satoshi', system-ui, sans-serif;
+  --body: 'Satoshi', system-ui, sans-serif;
+  --ds: 0.95;
+}

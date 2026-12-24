@@ -1,4 +1,5 @@
-@import '@fontsource/anton/400.css';
+@import '../shared/fonts.css';
+/* Archivo is only used to paint the 3D can label (src/shared/label.js) */
 @import '@fontsource/archivo-black/400.css';
 @import '@fontsource-variable/archivo/wdth.css';
 @import '../shared/ui.css';
@@ -27,8 +28,6 @@
   --nav-h: 78px;
   --pad: clamp(20px, 4vw, 56px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --display: 'Anton', 'Archivo Variable', Impact, sans-serif;
-  --body: 'Archivo Variable', system-ui, sans-serif;
 
   /* Dark-Bold shared Cart Drawer & Toast tokens */
   --ui-bg: #111115;
@@ -108,7 +107,7 @@ p, h1, h2, h3 { margin: 0; }
 .nav-logo { width: 54px; color: #fff; display: block; transition: color 0.25s; }
 .nav-brand:hover .nav-logo { opacity: 0.75; }
 /* Wordmark lives in the navbar on phones only (desktop keeps it centred in the hero) */
-.nav-word { display: block; font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
+.nav-word { display: block; font-family: var(--display); font-size: calc(21px * var(--ds)); line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
 .nav-word b, .wordmark b { font-weight: inherit; color: var(--lemon); }
 .nav-word i { font-style: normal; text-transform: lowercase; color: var(--guava); }
 .nav-logo svg { width: 100%; height: auto; display: block; }
@@ -254,7 +253,7 @@ p, h1, h2, h3 { margin: 0; }
   align-items: center;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(56px, 8.2vw, 148px);
+  font-size: calc(clamp(56px, 8.2vw, 148px) * var(--ds));
   line-height: 0.9;
   letter-spacing: 0.02em;
   color: #f5f4ef;
@@ -304,7 +303,7 @@ p, h1, h2, h3 { margin: 0; }
 .buy-word {
   grid-area: 1 / 1;
   font-family: var(--display);
-  font-size: min(26vw, 46svh);
+  font-size: calc(min(26vw, 46svh) * var(--ds));
   line-height: 0.86;
   text-box: trim-both cap alphabetic;
   letter-spacing: 0.01em;
@@ -395,7 +394,7 @@ p, h1, h2, h3 { margin: 0; }
 .bi-name {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(32px, 3.6vw, 52px);
+  font-size: calc(clamp(32px, 3.6vw, 52px) * var(--ds));
   line-height: 0.94;
   text-transform: uppercase;
   color: var(--ink);
@@ -530,7 +529,7 @@ p, h1, h2, h3 { margin: 0; }
   gap: 0.7em;
   padding-right: 0.7em;
   font-family: var(--display);
-  font-size: clamp(20px, 2vw, 28px);
+  font-size: calc(clamp(20px, 2vw, 28px) * var(--ds));
   line-height: 1.1;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -582,7 +581,7 @@ p, h1, h2, h3 { margin: 0; }
 .story-teaser-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(58px, 8.4vw, 136px);
+  font-size: calc(clamp(58px, 8.4vw, 136px) * var(--ds));
   line-height: 0.9;
   text-transform: uppercase;
   color: #fff;
@@ -603,7 +602,7 @@ p, h1, h2, h3 { margin: 0; }
   padding-bottom: 6px;
   border-bottom: 2px solid currentColor;
   font-family: var(--display);
-  font-size: clamp(22px, 2vw, 28px);
+  font-size: calc(clamp(22px, 2vw, 28px) * var(--ds));
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-decoration: none;
@@ -632,7 +631,7 @@ p, h1, h2, h3 { margin: 0; }
 .contact-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(56px, 6vw, 96px);
+  font-size: calc(clamp(56px, 6vw, 96px) * var(--ds));
   line-height: 0.85;
   text-transform: uppercase;
   color: #fff;
@@ -674,7 +673,7 @@ p, h1, h2, h3 { margin: 0; }
 
 .form-done {
   font-family: var(--display);
-  font-size: clamp(32px, 3.6vw, 52px);
+  font-size: calc(clamp(32px, 3.6vw, 52px) * var(--ds));
   line-height: 1.05;
   text-transform: uppercase;
   color: var(--guava);
@@ -707,7 +706,7 @@ p, h1, h2, h3 { margin: 0; }
 .footer-word {
   margin: clamp(28px, 4vw, 48px) 0 0;
   font-family: var(--display);
-  font-size: clamp(48px, 6vw, 96px);
+  font-size: calc(clamp(48px, 6vw, 96px) * var(--ds));
   line-height: 0.84;
   text-align: center;
   color: var(--lemon);
@@ -719,8 +718,8 @@ p, h1, h2, h3 { margin: 0; }
 .footer-legal { max-width: 1360px; margin: 22px auto 0; text-align: right; font-size: 13px; color: var(--muted); }
 
 /* ---------- Dark-Bold shared UI polish ---------- */
-.cart-head h2 { font-family: var(--display); font-size: 24px; letter-spacing: 0.04em; font-weight: 400; }
-.cart-meta strong { font-family: var(--display); font-weight: 400; font-size: 18px; letter-spacing: 0.03em; }
+.cart-head h2 { font-family: var(--display); font-size: calc(24px * var(--ds)); letter-spacing: 0.04em; font-weight: 400; }
+.cart-meta strong { font-family: var(--display); font-weight: 400; font-size: calc(18px * var(--ds)); letter-spacing: 0.03em; }
 .cart-checkout { font-weight: 800; }
 .toast { font-weight: 700; bottom: 72px; }
 
@@ -763,11 +762,11 @@ p, h1, h2, h3 { margin: 0; }
 
   .hero { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; align-content: center; padding-bottom: 90px; }
   .hero-mark { grid-column: 1 / -1; order: -1; width: min(500px, 86vw); margin: 0 auto 2vh; }
-  .wordmark { font-size: clamp(54px, 16vw, 108px); }
+  .wordmark { font-size: calc(clamp(54px, 16vw, 108px) * var(--ds)); }
   .hero .can-view { height: 38vh; }
 
   .buy-stage { height: auto; min-height: calc(100svh - var(--nav-h)); max-height: none; padding: 20px var(--pad) 82px; }
-  .buy-word { font-size: 28vw; }
+  .buy-word { font-size: calc(28vw * var(--ds)); }
   .buy-can { flex: none; width: min(74vw, 380px); height: clamp(230px, 40svh, 350px); margin: 8px auto 0; }
   .sticker--badge { left: auto; right: 16px; top: 18px; width: 76px; }
   .badge-ring text { font-size: 18px; }
@@ -775,7 +774,7 @@ p, h1, h2, h3 { margin: 0; }
   .badge-core small { font-size: 7.5px; }
   .buy-bar { flex-direction: column; align-items: stretch; gap: 14px; padding-top: 10px; }
   .buy-info { max-width: none; align-items: center; text-align: center; gap: 10px; }
-  .bi-name { font-size: clamp(28px, 8vw, 38px); }
+  .bi-name { font-size: calc(clamp(28px, 8vw, 38px) * var(--ds)); }
   .bi-desc { font-size: 14px; max-width: 34ch; }
   .buy-cta { justify-content: center; width: 100%; }
   .btn-buy { flex: 1; min-height: 46px; padding: 0 18px; font-size: 13px; max-width: 280px; }

@@ -1,5 +1,4 @@
-@import '@fontsource/anton/400.css';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '../shared/fonts.css';
 @import '../shared/ui.css';
 
 :root {
@@ -15,8 +14,6 @@
   --nav-h: 78px;
   --pad: clamp(20px, 4vw, 56px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --display: 'Anton', 'Archivo Variable', Impact, sans-serif;
-  --body: 'Archivo Variable', system-ui, sans-serif;
 
   --ui-bg: #111115;
   --ui-fg: var(--fg);
@@ -73,7 +70,7 @@ h1, h2, p, figure { margin: 0; }
 .nav-logo { width: 54px; color: #fff; display: block; transition: color 0.25s; }
 .nav-brand:hover .nav-logo { opacity: 0.75; }
 .nav-logo svg { width: 100%; height: auto; }
-.nav-word { display: block; font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
+.nav-word { display: block; font-family: var(--display); font-size: calc(21px * var(--ds)); line-height: 1; letter-spacing: 0.03em; padding-top: 2px; white-space: nowrap; }
 .nav-word b { font-weight: inherit; color: var(--lemon); }
 .nav-word i { font-style: normal; text-transform: lowercase; color: var(--guava); }
 .nav-links { margin-left: auto; display: flex; gap: clamp(16px, 2.4vw, 32px); }
@@ -141,7 +138,7 @@ h1, h2, p, figure { margin: 0; }
 .ab-h2 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(44px, 5.6vw, 84px);
+  font-size: calc(clamp(44px, 5.6vw, 84px) * var(--ds));
   line-height: 0.92;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -153,7 +150,7 @@ h1, h2, p, figure { margin: 0; }
 .ab-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(64px, 10.5vw, 172px);
+  font-size: calc(clamp(64px, 10.5vw, 172px) * var(--ds));
   line-height: 0.88;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -183,7 +180,7 @@ h1, h2, p, figure { margin: 0; }
 .founder-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .founder-initials {
   font-family: var(--display);
-  font-size: clamp(84px, 13vw, 210px);
+  font-size: calc(clamp(84px, 13vw, 210px) * var(--ds));
   line-height: 1;
   letter-spacing: 0.02em;
   color: transparent;
@@ -203,7 +200,7 @@ h1, h2, p, figure { margin: 0; }
 .founder-name {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(24px, 2.6vw, 38px);
+  font-size: calc(clamp(24px, 2.6vw, 38px) * var(--ds));
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -238,7 +235,7 @@ h1, h2, p, figure { margin: 0; }
 .ab-sign {
   margin-top: 36px !important;
   font-family: var(--display);
-  font-size: clamp(22px, 2vw, 28px) !important;
+  font-size: calc(clamp(22px, 2vw, 28px) * var(--ds)) !important;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--lemon) !important;
@@ -345,7 +342,7 @@ h1, h2, p, figure { margin: 0; }
 .footer-word {
   margin-top: clamp(24px, 4vw, 48px);
   font-family: var(--display);
-  font-size: clamp(48px, 6vw, 96px);
+  font-size: calc(clamp(48px, 6vw, 96px) * var(--ds));
   line-height: 0.84;
   text-align: center;
   color: var(--lemon);
@@ -400,7 +397,7 @@ h1, h2, p, figure { margin: 0; }
   .nav-word { display: block; }
   .founder-photo { aspect-ratio: 4 / 5; border-radius: 16px; }
   .founder figcaption { flex-direction: column; gap: 4px; }
-  .founder-name { font-size: 22px; }
+  .founder-name { font-size: calc(22px * var(--ds)); }
   .founder-study { font-size: 12.5px; }
   .ab-cta-actions { width: 100%; }
   .ab-cta-actions .btn { flex: 1; }
